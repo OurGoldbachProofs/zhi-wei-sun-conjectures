@@ -1,5 +1,21 @@
 # 核验记录 / Verification notes
 
+## A160324 第一、二问 / Representation theorems
+
+2026-12-20，使用 [Goldbach f4f4a47085](https://github.com/CGandGameEngineLearner/goldbach-proofs/tree/f4f4a470852636753212dc4012a21667b3eeb4d5)。[第一问](CATALOG.md#a160324-goal-1)和[第二问](CATALOG.md#a160324-goal-2)的递归导入分别覆盖 866 和 914 个本地模块，含入口。两者均导入已有的 Dirichlet 零点证明。新增 74 个模块，清单现有 1,413 个文件和 24 条任务记录。
+
+新增两项采用 Goldbach 公开核验记录和归档源文件检查。本次没有在本机独立重编新增两项的完整依赖，也未独立复跑其公理检查。可按下列命令逐题复核。此前八项重编的范围保持不变。
+
+```sh
+python3 audit.py
+python3 audit.py --lean --task L-oeis-a160324-goal-1
+python3 audit.py --lean --task L-oeis-a160324-goal-2
+```
+
+The new entries rely on the upstream Goldbach verdicts and local archive checks. Their transitive imports include the Dirichlet zero theorem. A full independent Lean replay of the two new entries remains outstanding. See [prior work](PRIORITY.md) for the relation to earlier conditional and partial results.
+
+## 原 22 项 / Original 22 records
+
 2026-12-20 北京时间。取自 [Goldbach 07f15cafee](https://github.com/CGandGameEngineLearner/goldbach-proofs/tree/07f15cafee1a22092d8b8d2ecd15dc860945b414)，独立检出使用 [合集 c75c9a9](https://github.com/OurGoldbachProofs/zhi-wei-sun-conjectures/commit/c75c9a9ee98d97cd0dc6fc2a15588d8ff688dae5)。
 
 | 范围 / Scope | 结果 / Evidence |

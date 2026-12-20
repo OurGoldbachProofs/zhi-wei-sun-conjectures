@@ -1,0 +1,216 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Universal sums of consecutive polygonal numbers},pdfauthor={OurGoldbachProofs},pdfsubject={Sun's representation conjectures in OEIS A160324, Goals 1 and 2}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\N}{\mathbb N_0}
+\newcommand{\prlink}[1]{\href{https://github.com/lefttosolve2/open-math-agents/pull/#1}{PR~\##1}}
+\newcommand{\commitlink}[2]{\href{https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/#1}{\texttt{#2}}}
+\newcommand{\src}[2]{\href{https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/f4f4a470852636753212dc4012a21667b3eeb4d5/lean/Conjectures/Oeis/#1.lean}{\texttt{#2}}}
+\setlength{\emergencystretch}{2em}
+\title{Universal sums of consecutive polygonal numbers\\[4pt]\large A guide to the Lean proofs of Goals 1 and 2 in OEIS A160324}
+\author{OurGoldbachProofs}
+\date{20 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For each $m\ge3$, consider sums with one polygonal number of each order from $m+1$ to $2m$, allowing index zero. We describe the Lean argument that these sums attain every nonnegative integer. In the ternary case a putative exception forces $6n+1$ to be squarefree and restricts the splitting of small primes. In higher dimensions we explain how three-square representations and affine substitutions supply the required nonnegative indices. We prove the reduction for all $m\ge15$ in full and give explicit calculations for $m=4$ and $9$. The remaining certificate and packing arguments are documented by their precise roles in the formal source. This is a proof guide, with no independent reconstruction of those arguments.
+\end{abstract}
+
+\section{Two statements and their scope}
+Write $\N=\{0,1,2,\ldots\}$ and put
+\[
+ P_k(t)=(k-2)\binom{t}{2}+t\qquad(k\ge3,\ t\in\N).
+\]
+Sun recorded the ternary question in April 2009 and its generalization on 12 August 2009 \cite{oeis}. The restriction on the indices is essential. For instance, extending $P_5$ to $-1$ introduces the value $2$, absent from the ordinary pentagonal numbers.
+
+\begin{theorem}[Goal 1]\label{ternary}
+For every $n\in\N$ the number $a(n)$ of triples $(x,y,z)\in\N^3$ satisfying
+\begin{equation}\label{eq:456}
+ n=x^2+\frac{3y^2-y}{2}+2z^2-z
+\end{equation}
+is positive.
+\end{theorem}
+\begin{theorem}[Goal 2]\label{general}
+For every integer $m\ge3$ and every $n\in\N$ there are $x_1,\ldots,x_m\in\N$ with
+\begin{equation}\label{eq:general}
+ n=\sum_{i=1}^{m} P_{m+i}(x_i).
+\end{equation}
+\end{theorem}
+
+The Lean namespace \texttt{Conjectures.Oeis} contains the two declarations \src{A160324Goal1}{A160324Goal1} and \src{A160324Goal2}{A160324Goal2}. In Goal 1 each index runs from zero through $\lfloor\sqrt n\rfloor+1$. Indeed $P_k(t)-t^2=(k-4)\binom{t}{2}\ge0$ for $k\ge4$, so every solution already lies in this box. In Goal 2 the formal index $i$ starts at zero and the order is $m+i+1$. Taking $m=3$ recovers \eqref{eq:456}. Sun's stronger proposal of 21 August, allowing only the first three orders and a remainder in $[0,m-3]$, lies outside the general assertion here.
+
+\paragraph{Earlier results.}
+The Left to Solve project had already covered all $m\ge4$ by 10 December 2026 \cite{lts}. Its proof for $m\ge66$ groups sixteen positions into four blocks to encode a sum of four squares. Section~\ref{many} uses nine positions to encode the ternary sum in Theorem~\ref{ternary}. For $m=3$, a separate public submission covers every nonsquarefree $6n+1$ \cite{square}, and iLvoznyi's manuscript gives a result assuming the generalized Riemann hypothesis (GRH) \cite{grh}. The two Lean statements above carry no explicit GRH hypothesis. Among the public sources reviewed through 20 December 2026, we found no earlier unconditional proof covering all $n$ in the ternary case. This observation is limited to the sources cited here and entails no claim of priority.
+
+\section{The ternary proof and its formal inputs}
+Put $N=6n+1$ and let $H(n)$ denote the existence of a triple in \eqref{eq:456}. Completing squares gives the useful identity
+\[
+ 4N=24x^2+(6y-1)^2+3(4z-1)^2.
+\]
+Conversely one must keep the last two linear factors congruent to $-1$ modulo $6$ and $4$, respectively, and at least $-1$. Dropping either sign constraint could produce negative indices. We give the closing argument with the following formal lemmas as inputs. The links point to the corresponding source at the revision in \cite{repo}.
+
+\paragraph{Removing square factors.}
+The lemma \texttt{all\_multipliers} in \src{A160324Goal1/Charts}{Charts} gives $a(n)>0$ whenever a prime $d$ satisfies $d^2\mid N$. The source separates $d\ge1\,843\,200$, the exceptional multipliers $5,11$, and a bounded transfer for the remaining primes. If $N$ is not squarefree, write $N=D^2M$ with $M$ squarefree. Then $D>1$, so a prime divisor of $D$ supplies the required $d$. This proves the reduction to squarefree $N$.
+
+\paragraph{Initial interval.}
+The lemma \texttt{Finite.initial} covers $n<B=100\,962\,304=10\,048^2$. The proof divides this interval into the 157 disjoint ranges
+\[
+ [(64q)^2,(64(q+1))^2),\qquad 0\le q<157.
+\]
+The bit at position $j$ of a set of attainable values records membership of $j$. A shift by $b$ adds $b$ to all represented values, and bitwise union collects the choices. The source proves that each covered bit supplies witnesses and checks the slab predicates by \texttt{decide +kernel}. Taking $q=\lfloor\sqrt n\rfloor\mathbin{\mathrm{div}}64$ selects the required slab.
+
+\paragraph{Small primes and the final split.}
+Define $L(N)$ by the implication
+\[
+ \text{for every prime }3<p\le162,\qquad
+ (\exists r\in\mathbb Z,\ r^2\equiv-2N\pmod p)\ \Longrightarrow\ p\mid N.
+\]
+This is \texttt{Sieve.Limited} at $162$ in \src{A160324Goal1/Foundation}{Foundation}. Thus for $p\nmid N$ in this range the Legendre symbol $\bigl(\frac{-2N}{p}\bigr)$ must be $-1$. Let $C=202\,000\,000\,000\,000$. The following implications state the inputs used at the end of Goal 1.
+\begin{align*}
+ N\text{ squarefree},\quad n\ge B,\quad \neg H(n)&\implies L(N),\\
+ N<C,\quad L(N)&\implies H(n),\\
+ N\text{ squarefree},\quad N\ge C,\quad L(N)&\implies H(n).
+\end{align*}
+The first is \texttt{local\_primes}, obtained from the checked local tests in \src{A160324Goal1}{Goal 1}. The second is \texttt{below\_cutoff}, which invokes a finite sieve. The third is \texttt{above\_cutoff} in \src{A160324Goal1/Bounds}{Bounds}. Its packing estimates use successive endpoints $374\cdot10^{12}$, $1122\cdot10^{12}$ and $7500\cdot10^{12}$, followed by an unbounded interval. The local test certificates, the sieve exclusions and the proofs of these estimates remain in the formal development.
+
+\begin{proof}[Conclusion of Theorem~\ref{ternary} from these inputs]
+If $a(n)=0$, the multiplier lemma forces $N$ squarefree and the initial interval forces $n\ge B$. The finite box argument gives $\neg H(n)$, hence $L(N)$. Whether $N<C$ or $N\ge C$, the corresponding implication yields $H(n)$, contradicting $a(n)=0$.
+\end{proof}
+
+\section{Four to eight orders}
+In the source, $Q_p(t)=P_{p+2}(t)$ is denoted by \texttt{P p t}. The predicate \texttt{Rep}$(p,\ell,n)$ says that $\ell$ consecutive terms beginning at $Q_p$ sum to $n$. This shift of two matters in reading \src{A160324Goal2/All}{All.core}. For $4\le m\le8$ the proofs in \src{A160324Goal2/Initial}{Initial} cover $n<6\,000\,000$. We describe one of the larger-target constructions explicitly.
+
+\paragraph{A four-variable slice.}
+For $m=4$, \src{A160324Goal2/Slices}{slice4} chooses $k\ge1488$ so that
+\[
+ G(k)=10k^2+6k-2,\qquad R=4n-G(k)\ge0,\qquad 6R\le4k^2.
+\]
+The allowed pairs $(k\bmod24,R\bmod96)$ have second component in $\{30,38,78,86\}$. In particular $R\equiv6\pmod8$, so Legendre's three-square theorem applies. The extra content of \src{A160324Goal2/Certified4}{ready4} is that one can choose $a^2+b^2+c^2=R$ so that every quotient below is integral. This congruence step requires more than the existence of a three-square representation.
+\begin{align*}
+ 12x_1&=5+10k+2a+b-3c,&16x_2&=7+10k-2a+3b+3c,\\
+ 8x_3&=3+2k-2a-b-c,&24x_4&=11+10k+2a-5b+3c.
+\end{align*}
+The coefficient vectors of $(a,b,c)$ have squared lengths $14,22,6,38$. By Cauchy--Schwarz their contributions in absolute value are at most $\sqrt{14R},\sqrt{22R},\sqrt{6R},\sqrt{38R}$, respectively. These are bounded by $10k,10k,2k,10k$. All four indices are therefore nonnegative. Substitution in the four quadratic polynomials, as in \src{A160324Goal2/Image4}{image4}, gives
+\[
+ 4\sum_{i=1}^4 P_{4+i}(x_i)=a^2+b^2+c^2+G(k)=4n.
+\]
+\paragraph{Choosing the slice.}
+Here is an explicit verification of the slice selection for $n\ge6\,000\,000$. In the table take $i=n\bmod24$ and read off $j$.
+\begin{center}\small
+\begin{tabular}{r*{12}{r}}
+\toprule
+$i$&0&1&2&3&4&5&6&7&8&9&10&11\\
+$j$&3&32&43&12&11&4&15&5&7&0&2&1\\
+\midrule
+$i$&12&13&14&15&16&17&18&19&20&21&22&23\\
+$j$&27&8&19&36&35&28&39&29&31&24&26&25\\
+\bottomrule
+\end{tabular}
+\end{center}
+For $i=0,\ldots,11$ direct substitution gives the following successive values of $(j\bmod24,(4i-G(j))\bmod96)$, exactly the list in \texttt{Allowed4}.
+\[
+\begin{gathered}
+(3,86),(8,38),(19,78),(12,38),(11,86),(4,30),\\
+(15,86),(5,38),(7,78),(0,38),(2,86),(1,30).
+\end{gathered}
+\]
+Adding $12$ to $i$ changes $j$ by $\pm24$, and $G(j+24)-G(j)\equiv48\pmod{96}$, so the twelve pairs repeat. Choose the largest $k=1488+j+48h$, $h\in\N$, with $G(k)\le4n$. Such a $k$ exists because $G(1535)=23\,571\,458<4n$ and $G$ increases without bound on the positive integers. Since $48\mid1488$ and $96\mid G(k+48)-G(k)$, the chosen pair is still allowed. Maximality gives
+\[
+ 0\le R<G(k+48)-G(k)=960k+23\,328\le\tfrac23 k^2.
+\]
+The last inequality holds at $1488$, and the difference between the right and left sides increases thereafter. This proves all the stated size bounds. The construction of a three-square vector satisfying the four divisibilities still uses the formal congruence certificate in \texttt{ready4}.
+
+\paragraph{The remaining images.}
+The source uses \src{A160324Goal2/Image5}{large5} and \src{A160324Goal2/Image6}{large6} for the next two dimensions. For both $m=7$ and $8$, \src{A160324Goal2/Image7}{large7} gives $\texttt{Rep}(7,6,n)$, hence precisely the orders $9,\ldots,14$. For $m=7$ prepend $P_8(0)$, and for $m=8$ append $P_{15}(0)$ and $P_{16}(0)$. This accounts for the reuse of the same six-term result.
+
+\section{From nine to fourteen orders}
+The second ternary input, \src{A240088}{A240088} \cite{a240}, states that every $t\in\N$ is $P_3(x)+P_4(y)+P_5(z)$ for nonnegative $x,y,z$. It enters at $m=9,10$. It is distinct from Theorem~\ref{ternary}, which supplies $m=11,\ldots,14$.
+
+For example, take $m=9$ and $n\ge1000$. The finite table in \src{A160324Goal2/Bridge}{bridge9} supplies $0\le u\le12$, $0\le v\le10$ such that
+\[
+ C'=24+P_{15}(u)+P_{18}(v)\le1000,\qquad C'\equiv n\pmod{34}.
+\]
+Here are explicit choices, indexed by $r=n\bmod34$. In each column $C'=24+13\binom u2+u+16\binom v2+v$ has residue $r$. The largest value is $894$, at $r=10$.
+\begin{center}\scriptsize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{r*{17}{r}}
+\toprule
+$r$&0&1&2&3&4&5&6&7&8&9&10&11&12&13&14&15&16\\
+$u$&2&3&4&2&4&2&2&0&0&1&12&4&4&2&3&3&3\\
+$v$&5&7&4&4&0&0&1&3&2&2&0&9&6&6&10&3&2\\
+\midrule
+$r$&17&18&19&20&21&22&23&24&25&26&27&28&29&30&31&32&33\\
+$u$&8&5&0&1&4&2&2&0&0&1&3&1&6&3&5&3&3\\
+$v$&5&5&5&5&3&3&2&0&1&1&5&7&6&4&6&0&1\\
+\bottomrule
+\end{tabular}
+\end{center}
+Apply A240088 to the nonnegative integer $t=(n-C')/34$. With
+\[
+ (w_1,\ldots,w_9)=(y+2,x+1,3z,x+2,z,u,x,2y,v)
+\]
+direct expansion gives $\sum_{i=1}^9P_{9+i}(w_i)=34t+C'=n$. For example, the three terms in $x$ contribute $P_{11}(x+1)+P_{13}(x+2)+P_{16}(x)=34P_3(x)+14$. The $y$ terms contribute $34P_4(y)+10$ and the $z$ terms contribute $34P_5(z)$. The other five substitutions and their residue tables are in \src{A160324Goal2/Bridge}{Bridge}. For each $9\le m\le14$, \texttt{Window.small} with the corresponding suffix covers $0\le n<1000$.
+
+\section{A uniform argument from fifteen orders onward}\label{many}
+\begin{proposition}
+Theorem~\ref{ternary} implies \eqref{eq:general} for every $m\ge15$.
+\end{proposition}
+\begin{proof}
+Following \src{A160324Goal2/Group}{Group.many}, set $p=m-1$, $d=p+4=m+3$, $s=m-9\ge6$. The first nine positions alone can attain every $dt+3$ with $t\in\N$. Indeed, write $t=Q_2(x)+Q_3(y)+Q_4(z)$ by Theorem~\ref{ternary}. Assign the indices
+\[
+ (z+1,y+1,x+1,z,y,z,x,y,z)
+\]
+to $Q_p,\ldots,Q_{p+8}$. For $j=2,3,4$ the $j$ positions using the corresponding variable $w=x,y,z$ have coefficients summing to $jd$. In each group the incremented index is attached to coefficient $d-j$. Since $Q_h(w+1)-Q_h(w)=hw+1$, the group contributes
+\[
+ jd\binom w2+jw+(d-j)w+1=dQ_j(w)+1.
+\]
+Summing proves the assertion about the first nine positions.
+
+For $n\le m$ use $n$ ones and fill with zeros. For $m<n<d+3$ take $P_{m+1}(2)=m+1$ and add at most four ones. Otherwise write $n-3=dq+r$ with $q\ge1$ and $0\le r<d$. If $r\le s$, take $t=q$ and use $r$ ones in the last $s$ positions.
+
+Suppose $r>s$. Take $t=q-1$, leaving $d+r$. Since $d=s+12$, we have $0\le r-7\le s+4\le2(s-1)$. Write $r-7=j+k$ with $0\le j,k\le s-1$ by taking $j=\min(s-1,r-7)$. In the last $s$ slots, numbered from zero, set index $2$ at slot $j$, index $1$ at any $k$ other slots and zero elsewhere. The resulting value is
+\[
+ Q_{p+9+j}(2)+k=p+11+j+k=d+r.
+\]
+All indices are nonnegative, and every order appears exactly once.
+\end{proof}
+Together with the ternary theorem and the cited finite-dimensional inputs, the proposition exhausts $m\ge3$. The source lemma \texttt{as\_fin} converts the list of indices to a function on $\mathrm{Fin}\,m$ by induction on the list, preserving the sum. This gives precisely the quantifiers of Theorem~\ref{general}.
+
+\section*{Acknowledgements and evidence}
+The formal statements draw on the Formal Conjectures Authors' Apache-2.0 development \cite{fc}. The following Git author records in \cite{repo} identify the community contributions. Times are local to UTC$+8$ in December 2026 and refer to Git authorship only. Commit links resolve to full revisions.
+\begin{center}\small
+\begin{tabular}{llll}
+\toprule
+Input & Account & Day and time & Commit \\
+\midrule
+A240088 & quietsmile & 19, 17:07 & \commitlink{f169d5a52faaedad2f15ffd8a1ef914622f4182f}{f169d5a52f}\\
+A160324 Goal 1 & quietsmile & 20, 11:28 & \commitlink{e93fad11de1d1b461bff2e245f433158e5e425ae}{e93fad11de}\\
+A160324 Goal 2 & u5n & 20, 12:13 & \commitlink{b2ddaa5f3c7e13fadbd1f54ef271a338f4064ae2}{b2ddaa5f3c}\\
+\bottomrule
+\end{tabular}
+\end{center}
+The three-square input is \texttt{Conjectures.Goldbach.}\allowbreak\texttt{Legendre1798ThreeSquareTheorem}, recorded under rayzhang3, \commitlink{9aadd009fc0df0d2fcd36645d08d357ad32b424b}{9aadd009fc}. The three OEIS declarations appear in the project's \href{https://www.goldbach.tech/verified-imports.json}{public import index}. This AI-assisted exposition is based on the cited source revision. Its mathematical deductions and tables require separate review. To inspect the formal statements and their axiom dependencies in the built Lean 4.36.0 environment, use the following queries.
+\begin{verbatim}
+import Conjectures.Oeis.A160324Goal2
+#check Conjectures.Oeis.A160324Goal1
+#print axioms Conjectures.Oeis.A160324Goal1
+#check Conjectures.Oeis.A160324Goal2
+#print axioms Conjectures.Oeis.A160324Goal2
+#check Conjectures.Oeis.A240088
+#print axioms Conjectures.Oeis.A240088
+#check Conjectures.Goldbach.Legendre1798ThreeSquareTheorem
+#print axioms Conjectures.Goldbach.Legendre1798ThreeSquareTheorem
+\end{verbatim}
+
+\begin{thebibliography}{9}
+\bibitem{oeis} Z.-W. Sun, \href{https://oeis.org/A160324}{OEIS A160324}, comments of 2009. See also \href{https://arxiv.org/abs/0905.0635}{\emph{On universal sums of polygonal numbers}}, arXiv:0905.0635.
+\bibitem{a240} OEIS Foundation, \href{https://oeis.org/A240088}{A240088}, representations by a triangular number, a square and a pentagonal number.
+\bibitem{lts} Left to Solve contributors, \emph{Open Math Agents}, Lean submissions for A160324, November--December 2026. See \prlink{95512} for the reduction, \prlink{110705} for $m=4$, \prlink{239245} for $m=5$ (credit to MBimrose), \prlink{110140} for $m=6$, \prlink{16279} for $7\le m\le65$ and \prlink{27384} for $m\ge66$.
+\bibitem{square} Left to Solve contributors, \emph{A160324 conjecture1 --- reduction and proof for every nonsquarefree $6n+1$}, \prlink{247552}, opened 10 December 2026. Cited as a public submission.
+\bibitem{grh} iLvoznyi, \emph{On Representations as a Square, a Pentagonal Number, and a Hexagonal Number: A Complete Proof under GRH via the Level-27 South-Pole Theorem and Unconditional Obstructions}, Zenodo, 2 December 2026, \href{https://doi.org/10.5281/zenodo.24763614}{doi:10.5281/zenodo.24763614}.
+\bibitem{fc} The Formal Conjectures Authors, \href{https://github.com/google-deepmind/formal-conjectures/tree/main/FormalConjectures/OEIS}{\emph{Formal Conjectures}, OEIS collection}, entries 160324 and 240088.
+\bibitem{repo} Goldbach community, \href{https://github.com/CGandGameEngineLearner/goldbach-proofs/tree/f4f4a470852636753212dc4012a21667b3eeb4d5/lean/Conjectures/Oeis}{\emph{goldbach-proofs}, Lean sources at revision \texttt{f4f4a47085}}, 20 December 2026.
+\end{thebibliography}
+\end{document}

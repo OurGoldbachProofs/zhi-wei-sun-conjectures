@@ -1,5 +1,5 @@
 {
-  "snapshot": "07f15cafee1a22092d8b8d2ecd15dc860945b414",
+  "snapshot": "f4f4a470852636753212dc4012a21667b3eeb4d5",
   "results": [
     {
       "id": "L-oeis-a157237-goal-main",
@@ -22,6 +22,50 @@
       "modules_including_entry": 1,
       "imports_grh_main": false,
       "oeis": "A157237"
+    },
+    {
+      "id": "L-oeis-a160324-goal-1",
+      "status": "proved",
+      "pr": 12814,
+      "commit": "e93fad11de1d1b461bff2e245f433158e5e425ae",
+      "contributor": "quietsmile",
+      "job": "job_b57530417a085def4d28f624",
+      "model": "gpt-6.3-astra",
+      "statement": "by\n  classical\n  exact\n    let polygonalNumber (k x : ℕ) : ℕ :=\n      (k - 2) * (x * (x - 1) / 2) + x\n    let pentagonal (y : ℕ) : ℕ := polygonalNumber 5 y\n    let hexagonal (z : ℕ) : ℕ := polygonalNumber 6 z\n    let a (n : ℕ) : ℕ :=\n      let max_coord_bound := n.sqrt + 2\n      ∑ x ∈ Finset.range max_coord_bound,\n        ∑ y ∈ Finset.range max_coord_bound,\n          ∑ z ∈ Finset.range max_coord_bound,\n            if x ^ 2 + pentagonal y + hexagonal z = n then 1 else 0\n    ∀ n : ℕ, 0 < a n",
+      "statement_sha256": "7b08841ae93c918c74e37ff4168ea8aa108804952c58f39e3e00575a83322e00",
+      "module": "Conjectures.Oeis.A160324Goal1",
+      "entry_file": "lean/Conjectures/Oeis/A160324Goal1.lean",
+      "entry_sha256": "e280f6c8d8bcc03195fc0c705c2e99aa8a4177a32b8cc38487416442f44b53a7",
+      "decl_name": "Conjectures.Oeis.A160324Goal1",
+      "verified_at": 1797737186,
+      "submission_id": "sub_0ea374b2af2cd41e3ccf60e91362f275",
+      "merged_at": "2026-12-20T03:29:04Z",
+      "merge": "9815b39eccc44baf037bd998f5f02723c78d2421",
+      "modules_including_entry": 866,
+      "imports_grh_main": true,
+      "oeis": "A160324"
+    },
+    {
+      "id": "L-oeis-a160324-goal-2",
+      "status": "proved",
+      "pr": 12822,
+      "commit": "b2ddaa5f3c7e13fadbd1f54ef271a338f4064ae2",
+      "contributor": "u5n",
+      "job": "job_d6387a528a7c87cc4aecc859",
+      "model": "gpt-6.3-astra",
+      "statement": "by\n  classical\n  exact\n    let polygonalNumber (k x : ℕ) : ℕ :=\n      (k - 2) * (x * (x - 1) / 2) + x\n    ∀ m : ℕ, m>2 → ∀ n : ℕ, ∃ x : Fin m → ℕ, n = ∑ i : Fin m, polygonalNumber (m + (i : ℕ) + 1) (x i)",
+      "statement_sha256": "8c01b9d79b73636aee7ade5fec0b8b36803959c57b5812f23b31c9dfe8ac07c5",
+      "module": "Conjectures.Oeis.A160324Goal2",
+      "entry_file": "lean/Conjectures/Oeis/A160324Goal2.lean",
+      "entry_sha256": "ba0586b979d0c7abc68a44c265787f48faaff783000622c40256dde8c98a5f58",
+      "decl_name": "Conjectures.Oeis.A160324Goal2",
+      "verified_at": 1797739928,
+      "submission_id": "sub_72611934a26e49d1fa923b5c43a025ba",
+      "merged_at": "2026-12-20T04:13:41Z",
+      "merge": "a25d487a6cb6028215daa6b2f535cd22d091878d",
+      "modules_including_entry": 914,
+      "imports_grh_main": true,
+      "oeis": "A160324"
     },
     {
       "id": "L-oeis-a160324-goal-5",

@@ -22,7 +22,7 @@ def verify():
         digest, path = line.split('  ', 1)
         require(hashlib.sha256((ROOT / path).read_bytes()).hexdigest() == digest, path)
         hashes[path] = digest
-    require(len({r['id'] for r in rows}) == len(rows) == 22, 'task ids')
+    require(len({r['id'] for r in rows}) == len(rows) == 24, 'task ids')
     for r in rows:
         path = r['entry_file'].removeprefix('lean/')
         require(hashes[path] == r['entry_sha256'], path)

@@ -13,7 +13,10 @@ import tempfile
 
 root = Path(__file__).resolve().parent
 entries = json.loads((root.parent / 'results.json').read_bytes())['results']
-codes = sorted({row['oeis'] for row in entries})
+sequences = {row['oeis'] for row in entries}
+# A sequence can have separate papers for different groups of conjectures.
+codes = sorted(sequences | {src.parent.name for src in root.glob('A*-*/main.tex')
+                            if src.parent.name.partition('-')[0] in sequences})
 
 
 def build(code):

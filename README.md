@@ -1,19 +1,22 @@
 # 孙智伟猜想的 Lean 证明与反例 / Zhi-Wei Sun’s conjectures in Lean
 
-[英文手稿 · PDF 与 arXiv 源码包](papers/README.md) · [逐题目录 · 22 项](CATALOG.md) · [可机读记录](results.json) · [Goldbach 研究台](https://www.goldbach.tech/problems/oeis/) · [复现脚本](audit.py)
+[英文手稿 · PDF 与 arXiv 源码包](papers/README.md) · [逐题目录 · 24 项](CATALOG.md) · [公开先例对照](PRIORITY.md) · [可机读记录](results.json) · [Goldbach 研究台](https://www.goldbach.tech/problems/oeis/) · [复现脚本](audit.py)
 
-每个 OEIS 编号对应一篇英文研究稿，共 13 篇。正文注明先行工作、证明依赖、计算证书和 AI 参与。稿件尚待数学审阅，未提交 arXiv。Lean 核验的对象为目录中所列声明，手稿中的推导须另行审读。
+**连续多边形数猜想。** 对每个整数 $m\ge3$，每个非负整数都能写成从 $m+1$ 边形数到 $2m$ 边形数各一个的和，且所有下标非负。特别地，$m=3$ 给出平方数、五边形数、六边形数各一个的表示。见 [quietsmile 的三项证明](CATALOG.md#a160324-goal-1)、[u5n 的一般证明](CATALOG.md#a160324-goal-2) 和[英文手稿](papers/A160324-representations/)。
+
+本集有 14 篇英文研究稿。A160324 的表示定理和第五问反例分别成文。正文注明先行工作、证明依赖、计算证书和 AI 参与。稿件尚待数学审阅，未提交 arXiv。Lean 核验的对象为目录中所列声明，手稿中的推导须另行审读。
 
 每个非负整数都能写成一个三角数、一个平方数和一个五边形数之和吗？[A240088](CATALOG.md#a240088) 的答案是肯定的。另一个看似相近的问题要求任意三种连续阶数的多边形数之和覆盖所有充分大的整数。[A160324 第五问](CATALOG.md#a160324-goal-5) 给出反例，阶数取 34、35、36 时会漏掉无穷多个整数。
 
-本集按孙智伟提出的具体问题编排，收录 Goldbach.tech 的 **13 个 OEIS 条目、16 项证明、6 项反驳**。计数单位是已核验的任务。同一条目可能有多问。每项均链接到提交者、原始题面、合并记录与 Lean 源码。部分结果复用了已有证明或方法。本站收录时间不代表首证时间。
+本集按孙智伟提出的具体问题编排，收录 Goldbach.tech 的 **13 个 OEIS 条目、18 项证明、6 项反驳**。计数单位是已核验的任务。同一条目可能有多问。每项均链接到提交者、原始题面、合并记录与 Lean 源码。部分结果复用了已有证明或方法。本站收录时间不代表首证时间。
 
-This collection covers 22 Goldbach.tech verdicts on questions posed by Zhi-Wei Sun across 13 OEIS entries. Sixteen prove the recorded statement and six prove its negation. The scope is per task. Four entries in the task list import the Dirichlet GRH development (A240088 and the three A237720 tasks). Independent local checks cover a subset. The collection makes no priority or peer-review claim.
+This collection covers 24 Goldbach.tech verdicts on questions posed by Zhi-Wei Sun across 13 OEIS entries. Eighteen prove the recorded statement and six prove its negation. For every integer $m\ge3$, every nonnegative integer is a sum of one polygonal number of each order from $m+1$ through $2m$, with all indices nonnegative. The case $m=3$ gives a square, a pentagonal number and a hexagonal number. The two new entries, A240088 and the three A237720 tasks import the Dirichlet GRH development. Independent local checks cover a subset. See [prior work](PRIORITY.md) for the precise scope of the comparison.
 
 ## 证明 / Proofs
 
 | OEIS | 已证明的范围 / Scope | 任务数 |
 | --- | --- | ---: |
+| [A160324](CATALOG.md#a160324-goal-1) | 平方、五边形及六边形数，以及所有 $m\ge3$ 的连续多边形数表示 · Consecutive polygonal sums | 2 |
 | [A240088](CATALOG.md#a240088) | 三角数、平方数与五边形数之和，三个下标均非负 · Universal polygonal sum | 1 |
 | [A232616](CATALOG.md#a232616-conjecture-2) | 四个变量均大于 1 时，两个方程 $x^n\pm n=y^m$ 的全部解 · Complete solution lists | 2 |
 | [A237720](CATALOG.md#a237720-conjecture-1) | 整数加减素数后开方取整为素数，含减法的唯一性分类 · Primes and integer square roots | 3 |
@@ -33,7 +36,7 @@ This collection covers 22 Goldbach.tech verdicts on questions posed by Zhi-Wei S
 | [A234360](CATALOG.md#a234360-conjecture-1) | 欧拉函数指数与素数的三问，反例分别为 4722、7588、3998 · Three prime assertions | 3 |
 | [A261876](CATALOG.md#a261876-conjecture-3) | 历史七组系数的联合四平方断言在 (42,98,14)、n=56271 处失败，后续论文已删去这组系数 · Historical four-square claim | 1 |
 
-**收录边界**　以 [Goldbach 主仓快照](https://github.com/CGandGameEngineLearner/goldbach-proofs/tree/07f15cafee1a22092d8b8d2ecd15dc860945b414) 和 2026-12-20 北京时间查询的 OEIS 分站为据。逐项比对 OEIS 评论与署名。孙智伟的 [24 猜想 A281976](https://www.goldbach.tech/problems/oeis/?lemma=L-oeis-a281976) 在本次查询时仍开放。A079727 中 Peter Bala 的后续问题不计入本集。欢迎提供遗漏项的原始出处和验收记录。
+**收录边界**　以 [Goldbach 主仓快照](https://github.com/CGandGameEngineLearner/goldbach-proofs/tree/f4f4a470852636753212dc4012a21667b3eeb4d5) 和 2026-12-20 北京时间查询的 OEIS 分站为据。逐项比对 OEIS 评论与署名。孙智伟的 [24 猜想 A281976](https://www.goldbach.tech/problems/oeis/?lemma=L-oeis-a281976) 在本次查询时仍开放。A079727 中 Peter Bala 的后续问题不计入本集。欢迎提供遗漏项的原始出处和验收记录。
 
 ## 如何复核 / Reproduction
 

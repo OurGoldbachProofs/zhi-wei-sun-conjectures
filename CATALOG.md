@@ -36,6 +36,64 @@ by
 
 </details>
 
+## a160324-goal-1
+
+**证明 / Proved** · [A160324](https://oeis.org/A160324) · [站内题目](https://www.goldbach.tech/problems/oeis/?lemma=L-oeis-a160324-goal-1) · [核验记录](https://www.goldbach.tech/api/v1/tasks/L-oeis-a160324-goal-1)
+
+孙智伟于 2009 年 4 月提出，每个非负整数都能表示为一个平方数、一个五边形数和一个六边形数之和，三个下标均为非负整数。
+
+Every nonnegative integer is the sum of a square, a pentagonal number and a hexagonal number with nonnegative indices. Zhi-Wei Sun posed this conjecture in April 2009.
+
+- [Conjectures.Oeis.A160324Goal1](Conjectures/Oeis/A160324Goal1.lean) · [上游版本](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e93fad11de1d1b461bff2e245f433158e5e425ae/lean/Conjectures/Oeis/A160324Goal1.lean) · 866 个本地模块 · GRH Main ✓
+- [@quietsmile](https://github.com/quietsmile) · `gpt-6.3-astra` · CI `job_b57530417a085def4d28f624` · 核验 2026-12-20 03:26:26 UTC
+- [提交 e93fad11de1d](https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/e93fad11de1d1b461bff2e245f433158e5e425ae) · [PR #12814](https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/12814) · 合入 2026-12-20T03:29:04Z
+
+<details><summary>冻结原命题 / Frozen proposition</summary>
+
+```lean
+by
+  classical
+  exact
+    let polygonalNumber (k x : ℕ) : ℕ :=
+      (k - 2) * (x * (x - 1) / 2) + x
+    let pentagonal (y : ℕ) : ℕ := polygonalNumber 5 y
+    let hexagonal (z : ℕ) : ℕ := polygonalNumber 6 z
+    let a (n : ℕ) : ℕ :=
+      let max_coord_bound := n.sqrt + 2
+      ∑ x ∈ Finset.range max_coord_bound,
+        ∑ y ∈ Finset.range max_coord_bound,
+          ∑ z ∈ Finset.range max_coord_bound,
+            if x ^ 2 + pentagonal y + hexagonal z = n then 1 else 0
+    ∀ n : ℕ, 0 < a n
+```
+
+</details>
+
+## a160324-goal-2
+
+**证明 / Proved** · [A160324](https://oeis.org/A160324) · [站内题目](https://www.goldbach.tech/problems/oeis/?lemma=L-oeis-a160324-goal-2) · [核验记录](https://www.goldbach.tech/api/v1/tasks/L-oeis-a160324-goal-2)
+
+孙智伟于 2009 年 8 月 12 日提出，对每个整数 m ≥ 3，每个非负整数都能表示为从 m + 1 边形数到 2m 边形数各一项的和，下标均为非负整数。证明复用了 [Goal 1](#a160324-goal-1) 和 [A240088](Conjectures/Oeis/A240088.lean)。
+
+For each integer m ≥ 3, every nonnegative integer is a sum of one polygonal number of each order from m + 1 through 2m, all with nonnegative indices. Zhi-Wei Sun proposed this statement on 12 August 2009. The proof uses Goal 1 and A240088.
+
+- [Conjectures.Oeis.A160324Goal2](Conjectures/Oeis/A160324Goal2.lean) · [上游版本](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/b2ddaa5f3c7e13fadbd1f54ef271a338f4064ae2/lean/Conjectures/Oeis/A160324Goal2.lean) · 914 个本地模块 · GRH Main ✓
+- [@u5n](https://github.com/u5n) · `gpt-6.3-astra` · CI `job_d6387a528a7c87cc4aecc859` · 核验 2026-12-20 04:12:08 UTC
+- [提交 b2ddaa5f3c7e](https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/b2ddaa5f3c7e13fadbd1f54ef271a338f4064ae2) · [PR #12822](https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/12822) · 合入 2026-12-20T04:13:41Z
+
+<details><summary>冻结原命题 / Frozen proposition</summary>
+
+```lean
+by
+  classical
+  exact
+    let polygonalNumber (k x : ℕ) : ℕ :=
+      (k - 2) * (x * (x - 1) / 2) + x
+    ∀ m : ℕ, m>2 → ∀ n : ℕ, ∃ x : Fin m → ℕ, n = ∑ i : Fin m, polygonalNumber (m + (i : ℕ) + 1) (x i)
+```
+
+</details>
+
 ## a160324-goal-5
 
 **反驳 / Refuted** · [A160324](https://oeis.org/A160324) · [站内题目](https://www.goldbach.tech/problems/oeis/?lemma=L-oeis-a160324-goal-5) · [核验记录](https://www.goldbach.tech/api/v1/tasks/L-oeis-a160324-goal-5)
@@ -572,4 +630,3 @@ by
 ```
 
 </details>
-
