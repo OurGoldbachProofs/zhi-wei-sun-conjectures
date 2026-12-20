@@ -1,5 +1,19 @@
 # 核验记录 / Verification notes
 
+## 如何复核 / Reproduction
+
+在安装了 Git、Python 3.10+ 和 elan 的机器上，从仓库根目录运行以下命令。建议使用 Linux x86-64。首条命令只检查归档和题面。后两条 Lean 命令可按需选择单题或全量。
+
+```sh
+python3 audit.py
+lake env lean --version
+lake exe cache get
+python3 audit.py --lean --task L-oeis-a190969-goal-main
+python3 audit.py --lean
+```
+
+Lean 4.36.0 · [Mathlib 固定版本](https://github.com/leanprover-community/mathlib4/commit/fc4f59e577feb1a4956671bc04ac18aaaf8cd842)。`lake build` 默认构建收录的 Conjectures 模块。脚本逐题构建，在独立 Lean 环境中用 `example` 对照冻结声明或其否定，执行 `#check` 和 `#print axioms`。对导入 [Main](Migrated/lsernau/grh-lean/grh_show_term/src/Main.lean) 的任务另查 Dirichlet L 函数非零定理。公理检查仅接受 `propext`、`Classical.choice` 和 `Quot.sound`。
+
 ## A160324 第一、二问 / Representation theorems
 
 2026-12-20，使用 [Goldbach f4f4a47085](https://github.com/CGandGameEngineLearner/goldbach-proofs/tree/f4f4a470852636753212dc4012a21667b3eeb4d5)。[第一问](CATALOG.md#a160324-goal-1)和[第二问](CATALOG.md#a160324-goal-2)的递归导入分别覆盖 866 和 914 个本地模块，含入口。两者均导入已有的 Dirichlet 零点证明。新增 74 个模块，清单现有 1,413 个文件和 24 条任务记录。
