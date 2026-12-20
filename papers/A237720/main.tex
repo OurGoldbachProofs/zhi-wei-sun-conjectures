@@ -1,0 +1,403 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\NN}{\mathbb N}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\RH}{\mathrm{RH}}
+\newcommand{\file}[1]{\path{#1}}
+\allowdisplaybreaks
+\setlength{\emergencystretch}{2em}
+\title{Prime witnesses for integer square roots of prime shifts\\in Sun's conjectures on OEIS A237720}
+\author{OurGoldbachProofs}
+\date{}
+\hypersetup{pdfauthor={OurGoldbachProofs},pdftitle={Zhi-Wei Sun conjectures -- OEIS A237720}}
+\begin{document}
+\maketitle
+\begin{abstract}
+For an integer $n\ge0$ let $a(n)$ count the primes $p\le (n+1)/2$ for which $\lfloor\sqrt{n-p}\rfloor$ is prime. Assuming the Riemann hypothesis for the Riemann zeta function, we prove that $a(n)>0$ for $n>5$ and that $a(n)=1$ precisely for $6,23,24$ and $111\le n\le120$. We also obtain a prime $p<n$ with $\lfloor\sqrt{n+p}\rfloor$ prime for every $n>2$. A triangular weight and a reserve of small prime powers give a short-interval estimate that permits the exclusion of one prescribed prime. A finite chain of primes connects the resulting analytic bounds with direct interval covers. We give reproducible integer algorithms for the finite steps and describe how the associated Lean declarations discharge the analytic hypothesis by importing an external theorem.
+\end{abstract}
+
+\section{Statements and context}
+Write $\NN=\{0,1,2,\ldots\}$, let $\PP$ denote the primes and put
+\[
+ a(n)=\#\{p\in\PP:2p\le n+1,\ \fl{\sqrt{n-p}}\in\PP\},\qquad
+ E=\{6,23,24\}\cup\{111,112,\ldots,120\}.
+\]
+The count is over distinct primes $p$. In particular, two primes producing the same integer square root count twice. We extend Sun's sequence \cite{sun} by $a(0)=0$.
+
+\begin{theorem}\label{thm:main}
+Assume $\RH$, the assertion that all nontrivial zeros of $\zeta(s)$ have real part $1/2$. Then
+\begin{enumerate}
+\item $a(n)\ge1$ for all integers $n\ge6$.
+\item For $n\in\NN$, $a(n)=1$ if and only if $n\in E$. In particular $a(n)\ge2$ for every $n\ge121$.
+\item For every integer $n\ge3$ there is a prime $p<n$ such that $\fl{\sqrt{n+p}}$ is prime.
+\end{enumerate}
+\end{theorem}
+
+Sun recorded these questions in 2014 in two parts. The first part asks for both positivity and a restriction on the possible indices of a unique witness. We include the converse in the second assertion, in accordance with the three statements in Formal Conjectures \cite{formal}. Yu \cite{yu} already gave an RH-conditional proof of positivity using a prime just below $\sqrt n$ followed by a second application of a prime-gap bound. That preprint used a gap constant $8/5$ and reported an unconditional check through $1.15\cdot10^{16}$. Related manuscripts \cite{yuasym,yuinterval} concern asymptotics of the minus-sign count. We need explicit numerical thresholds to determine every exceptional index. Our treatment uses a common interval estimate for both signs. For uniqueness the key step is to absorb the weight of a possible solitary prime into the global prime-power bound, so that the same finite chain used for positivity still suffices.
+
+The proof below isolates $\RH$ as an input. The archived Lean proof terms \cite{archive} supply that input from a separate development, as detailed in Section~\ref{sec:formal}. No assertion of priority is intended. All logarithms are natural except where a base is indicated.
+
+\section{From square roots to open intervals}
+For a prime $q$ the alternatives $\fl{\sqrt{n-p}}=q$ and $\fl{\sqrt{n+p}}=q$ correspond respectively to
+\[
+ n-(q+1)^2<p\le n-q^2,\qquad q^2-n\le p<(q+1)^2-n.
+\]
+We will use slightly shorter open intervals with integral endpoints. In the minus case take $x=n-(q+1)^2$, and in the plus case take $x=q^2-n-1$. In each case every integer $p\in(x,x+2q)$ satisfies the required square-root condition. For the minus case the additional inequality $n\le 2q^2$ implies $2p\le n+1$. For the plus case $(q+1)^2\le 2n$ implies $p<n$.
+
+The first prime $q$ will be chosen near
+\begin{equation}\label{eq:r}
+ r_- = \fl{\sqrt{n-2}},\qquad r_+ = \fl{\sqrt{n+2}}+1.
+\end{equation}
+Choosing $q<r_-$ or $q\ge r_+$, respectively, ensures $x\ge2$. Small $x$ will be easy to handle. The difficulty is uniformity in $x$ as $n$ varies between consecutive square boundaries.
+
+\section{An explicit interval estimate}
+Let $\Lambda$ be the von Mangoldt function and put $\psi(t)=\sum_{j\le t}\Lambda(j)$ and $\theta(t)=\sum_{p\le t}\log p$, with $p$ prime. For positive integers $h$ and $x\ge2h$, set
+\begin{equation}\label{eq:D}
+ b=x+2h,\qquad D(x,h)=2\sqrt{x+4h}\left(\log\frac{b}{\pi h}+\frac{7h}{3x}\right).
+\end{equation}
+
+\begin{lemma}[Triangular weight]\label{lem:tent}
+Under $\RH$ one has
+\[
+ \sum_{x<j<x+2h}\Lambda(j)\ge h-D(x,h)-1.
+\]
+\end{lemma}
+\begin{proof}
+Put $S(t)=\sum_{j\le t}(t-j)\Lambda(j)$, and write $\Delta_h^2F(x)=F(x+2h)-2F(x+h)+F(x)$. The expression $\Delta_h^2S(x)/h$ gives weight $1-|j-x-h|/h$ on $[x,b]$ and zero elsewhere. Hence it is at most the sum in the lemma.
+
+Use the integrated explicit formula for $\psi$ \cite{dav,archive}. In a form convenient here it reads, for $t>1$,
+\[
+ S(t)=\frac{t^2}{2}+c_1t+c_0
+ -\sum_{\rho}\frac{t^{\rho+1}}{\rho(\rho+1)}
+ -\sum_{k\ge1}\frac{t^{1-2k}}{2k(2k-1)},
+\]
+where the nontrivial zeros $\rho$ are counted with multiplicity. This is the once-integrated Perron formula with kernel $t^{s+1}/(s(s+1))$ applied to $-\zeta'/\zeta$. The two affine terms arise from the poles of the kernel. The zero sums converge absolutely by the standard $O(T\log T)$ zero count. At an integral endpoint the last summand in $S$ has weight zero. Taking the normalized second difference removes both affine terms and gives $h$ from the quadratic term. For the trivial zeros the absolute contribution is at most
+\[
+ h\sum_{k\ge1}x^{-2k-1}=\frac{h}{x(x^2-1)}<1,
+\]
+by the identity $\Delta_h^2F(x)=\int_0^h\int_0^h F''(x+u+v)\,\dd u\,\dd v$.
+
+For $\rho=1/2+i\gamma$ denote by $U_\rho$ the normalized second difference of $t^{\rho+1}/(\rho(\rho+1))$. The double integral and the triangle inequality applied to the three endpoint values give, respectively,
+\[
+ |U_\rho|\le A=\frac h{\sqrt{x}},\qquad
+ \gamma^2|U_\rho|\le B=\frac{4 b^{3/2}}h.
+\]
+Put $\beta=\sqrt{B/A}$. Adding the bounds with multipliers $\beta^2$ and $1$ yields
+\[
+ |U_\rho|\le (A\beta+B/\beta)\frac{\beta}{\beta^2+\gamma^2}.
+\]
+Here $2x/h\le\beta\le 2b/h$ and $A\beta+B/\beta\le4\sqrt{x+4h}$. The last inequality is equivalent to $b^3\le x(x+4h)^2$, whose right side minus left side is $2h(x^2+2xh-4h^2)\ge0$.
+
+For clarity, the necessary estimate for the Poisson kernel follows from the completed function $\xi(s)=s(s-1)\pi^{-s/2}\Gamma(s/2)\zeta(s)/2$. By its symmetric Hadamard product, under $\RH$ and with $s=1/2+\beta$,
+\begin{align*}
+ \sum_\rho \frac{\beta}{\beta^2+\gamma^2}
+ &=\frac{\xi'}{\xi}(s)\\
+ &=\frac1s+\frac1{s-1}-\frac12\log\pi
+ +\frac12\frac{\Gamma'}{\Gamma}(s/2)+\frac{\zeta'}{\zeta}(s)
+ \le \frac12\log\frac{\beta}{2\pi}+\frac{7}{3\beta}.
+\end{align*}
+Indeed $\beta\ge4$, $\zeta'/\zeta(s)\le0$, and $\Gamma'/\Gamma(u)\le\log u$ for $u>0$ by log convexity and $\Gamma(u+1)=u\Gamma(u)$. The rational terms and the logarithmic correction are bounded by $(128/63+1/4)/\beta<7/(3\beta)$. Consequently
+\[
+ \sum_\rho |U_\rho|\le4\sqrt{x+4h}
+ \left(\frac12\log\frac b{\pi h}+\frac{7h}{6x}\right)=D(x,h).
+\]
+This proves the assertion.
+\end{proof}
+
+\begin{lemma}[A reserve for a single prime]\label{lem:reserve}
+If $x\ge121$, $2h\le x$, and $(x,x+2h)$ contains at most one prime, then
+\[
+ \sum_{x<j<x+2h}\Lambda(j)\le\psi(b)-\theta(b).
+\]
+\end{lemma}
+\begin{proof}
+Write $d=2^{\lfloor\log_2 x\rfloor}$. The composite powers $4,8,\ldots,d$ and $11^2$ all lie at or below $x$. Their combined weight is $\log(11d/2)>\log(2x)$ since $d>x/2$. This pays for the entire contribution of the possible prime, which is smaller than $2x$. The composite prime powers in the interval are disjoint from this reserve. The sum of both sets of composite weights is at most $\psi(b)-\theta(b)$.
+\end{proof}
+
+\begin{lemma}\label{lem:powers}
+Under $\RH$ we have $\psi(b)-\theta(b)\le c\sqrt b+80$, where one may take $c=1.7$ for $b\ge13000$ and $c=1.5$ for $b\ge60000$.
+\end{lemma}
+\begin{proof}
+The estimate of Schoenfeld \cite{schoenfeld} gives, for $y\ge73.2$,
+\[
+ \psi(y)\le y+\frac{\sqrt y\log^2 y}{8\pi}\le 1.1y,
+\]
+using $\log y\le4 y^{1/4}/e$. Monotonicity gives $\psi(y)\le1.1y+80$ also for $0\le y<73.2$ (for $y<1$ the sum is zero). We also use $\psi(y)\le6y$. For example, each prime power in $(u,2u]$ contributes its prime to $\binom{2u}{u}$ for integral $u\ge1$, by the factorial valuation formula. Thus $\psi(2u)-\psi(u)\le 2u\log2$. Sum at powers of two and round $y\ge1$ up to the next power of two.
+
+For a prime whose highest exponent below or at $b$ is $j$, the inequality $\lfloor j/2\rfloor+\lfloor j/3\rfloor+\lfloor j/5\rfloor\ge j-1$ follows by bounding the three fractional parts by $1/2,2/3,4/5$. Hence
+\[
+ \psi(b)-\theta(b)\le\psi(b^{1/2})+\psi(b^{1/3})+\psi(b^{1/5})
+ \le \sqrt b\left(1.1+\frac{1.1}{b^{1/6}}+\frac6{b^{3/10}}\right)+80.
+\]
+The respective lower bounds for $(b^{1/6},b^{3/10})$ are $(4.8,17)$ and $(6.2,27)$, which give the asserted constants.
+\end{proof}
+
+It follows from Lemmas~\ref{lem:tent}--\ref{lem:powers} that if $x\ge6602$, $2h\le x$, $b\ge13000$, then the condition
+\begin{equation}\label{eq:test}
+ D(x,h)+c\sqrt{x+2h}+81<h
+\end{equation}
+ensures at least two primes in $(x,x+2h)$, with $c$ chosen as in Lemma~\ref{lem:powers}. In particular a prime distinct from any prescribed integer can be chosen there.
+
+\begin{proposition}[An integer test for a family of intervals]\label{prop:integer}
+Assume $\RH$. For $h\ge3301$ and integers $0\le x<20h$, the interval $(x,x+2h)$ contains at least two primes. For $X\ge0$ integral, the same conclusion holds simultaneously for $0\le x\le X$ if there is an integer $m\ge0$ satisfying
+\begin{align}
+ [100(X+2h)]^4&\le(314h)^4 2^m,\label{eq:m1}\\
+ (X+4h)(1041m+5200)^2&<[3000(h-81)]^2.\label{eq:m2}
+\end{align}
+\end{proposition}
+\begin{proof}
+First let $2h\le x<20h$. Then $b\ge13204$, $\log(b/(\pi h))<2$ and $7h/(3x)\le7/6$. Both square roots in \eqref{eq:test} are at most $5\sqrt h$. The left side is bounded by $[10(2+7/6)+8.5]\sqrt h+81<h$, since $\sqrt h>57$. If $6602\le x<2h$ apply this case with $h'=\lfloor x/2\rfloor$. If $x<3000$ use $3001,3011$, and if $3000\le x<6602$ use $7001,7013$.
+
+For $20h\le x\le X$ we have $b\ge60000$. By \eqref{eq:m1} and $\pi>3.14$ the logarithm in \eqref{eq:D} is at most $m\log 2/4$. Since $\log 2<0.694$ and $7h/(3x)\le7/60$, the left side of \eqref{eq:test} is bounded above by
+\[
+ \sqrt{X+4h}\,\frac{1041m+5200}{3000}+81.
+\]
+Inequality \eqref{eq:m2} makes this strictly less than $h$.
+\end{proof}
+
+\section{The unbounded range}
+Set $R=4\cdot10^9$. Throughout this section let $r\ge R$ be an integer and write
+\[
+ L=\log r,\quad t=(r/R)^{1/16},\quad H=\sqrt r(L-5.5),\quad h=\lfloor H\rfloor.
+\]
+We record some numerical details so that the transition to the finite computation has a specified endpoint. Since $22.108<\log R<22.111$ and $16\log t\le 8(t^2-1)$,
+\begin{equation}\label{eq:scale}
+ L\le22.111t^2,\quad L-5.5\le16.611t^2,\quad
+ 10^6\le H,\quad 0.9999H\le h\le r/3800.
+\end{equation}
+The last inequality follows from $3800\cdot16.611<63245<\sqrt R$ and $t\ge1$. The decimal bounds on logarithms used here and below can, for example, be checked by reducing arguments by powers of two to $1\le u\le2$ and summing
+\[
+ \log u=2\sum_{j=0}^{J-1}\frac{v^{2j+1}}{2j+1}+\epsilon,
+ \quad v=\frac{u-1}{u+1},\quad
+ 0\le\epsilon\le\frac{2v^{2J+1}}{(2J+1)(1-v^2)}
+\]
+with $J=16$, also for $\log2$.
+
+\begin{lemma}\label{lem:first}
+Under $\RH$ there is a prime in each of $(r-2h,r)$ and $(r-1,r-1+2h)$.
+\end{lemma}
+\begin{proof}
+For either left endpoint $x$ we have $x\ge r-2h\ge2h$, $x+2h\le r+2h$ and $7h/(3x)<0.001$. By \eqref{eq:scale},
+\[
+ \frac{x+2h}{\pi h}\le\frac{\sqrt r}{52.1},
+ \qquad 52.1\frac{3802}{3800}<3.1415\cdot0.9999\cdot16.608.
+\]
+Since $\log52.1>3.95$, the left side of \eqref{eq:test} for $c=1.5$ is bounded by
+\[
+ \sqrt{r+4h}(L-6.398)+81
+ \le \sqrt r\,(L-6.398+2hL/r)+81.
+\]
+The function $L^2/\sqrt r$ decreases for $L>4$, so $2hL/r\le2L^2/\sqrt r<0.016$. The displayed upper bound is smaller than $H-1\le h$. This proves the lemma by \eqref{eq:test}.
+\end{proof}
+
+\begin{lemma}\label{lem:second}
+Assume $\RH$. If $r-2h\le q\le r+2h$ and the integer $x$ satisfies
+\begin{equation}\label{eq:xmax}
+ 0\le x\le4h(r+1)+4h^2+4r+4,
+\end{equation}
+then the interval $(x,x+2q)$ contains at least two primes.
+\end{lemma}
+\begin{proof}
+We have $0.9994r\le q\le1.0006r$. Proposition~\ref{prop:integer} handles $x<20q$. For the remaining range use $h^2\le rh/3800$ and $H\ge10^6$ to obtain
+\[
+ x+4q\le4rh+4h^2+8r+12h+4\le4.003rH.
+\]
+Thus $\sqrt{x+4q}\le 8.16R^{3/4}t^{13}$, since $4.003\cdot16.611<8.16^2$. Also
+\[
+ \frac{x+2q}{\pi q}\le\frac{4.003\cdot16.611}{3.1415\cdot0.9994}\sqrt r\,t^2
+ \le21.18\sqrt r\,t^2.
+\]
+Using $\log21.18<3.06$ and $2\log t=(L-\log R)/8$, we obtain
+\[
+ \log\frac{x+2q}{\pi q}\le\frac58 L+0.31,
+ \qquad 2\left(\log\frac{x+2q}{\pi q}+\frac{7q}{3x}\right)+1.5\le30.01t^2.
+\]
+Consequently $D(x,q)+1.5\sqrt{x+2q}\le8.16\cdot30.01 R^{3/4}t^{15}\le0.98r$, since $R^{1/4}>251.48$. Adding 81 leaves the result strictly below $q$. Apply \eqref{eq:test} with half-length $q$.
+\end{proof}
+
+For the minus sign take $r=r_-$ in \eqref{eq:r} and choose a prime $r-2h<q<r$. Then
+\[
+ r^2+2\le n\le (r+1)^2+1,\qquad
+ 2\le n-(q+1)^2\le 4h(r+1)+1.
+\]
+Also $(r+1)^2+1\le2q^2$ by $q\ge0.9994r$. Lemma~\ref{lem:second} gives two permissible primes $p$ whenever $r_-\ge R$. For the plus sign take $r=r_+$ and choose a prime $r\le q<r-1+2h$. In this case
+\[
+ (r-1)^2-2\le n\le r^2-3,\qquad
+ 2\le q^2-n-1\le (r+2h)^2-(r-1)^2+1.
+\]
+The latter upper bound satisfies \eqref{eq:xmax}. Moreover $(q+1)^2\le 2((r-1)^2-2)$ since $q\le1.0006r$. The interval now supplies a prime $p<n$ as required.
+
+\section{Finite chains and interval covers}\label{sec:finite}
+\subsection{The intermediate range}
+We call two primes $u<v$ an admissible step if $u\ge3301$,
+\begin{equation}\label{eq:geom}
+ (v+1)^2+4\le2u^2,
+\end{equation}
+and the integer test \eqref{eq:m1}--\eqref{eq:m2} succeeds for each row of the following table, with an independent choice of $m$ per row.
+\[
+\begin{array}{c|cc}
+ &X&\text{half-length}\\\hline
+ -&(v+1)^2+1-(u+1)^2&u\\
+ +&v^2-u^2+1&v
+\end{array}
+\]
+Suppose first $u<r_-\le v$. Use $q=u$. We have $n\le(v+1)^2+1\le2u^2$ and $2\le x=n-(u+1)^2\le X$ in the first row. If $u<r_+\le v$, use $q=v$. Then $n\ge u^2-2$, whence $(v+1)^2\le2n$ and $2\le x=v^2-n-1\le X$ in the second row. Proposition~\ref{prop:integer} gives the desired witnesses in both cases. Thus a chain starting at $3301$ and ending at or above $R$ covers every remaining $r_\pm\ge3302$.
+
+\begin{lemma}\label{lem:chain}
+There is a chain of $10890$ admissible steps from $3301$ to $4001082257$.
+\end{lemma}
+\begin{proof}[Finite computation]
+Here and in the next subsection we give deterministic Python 3 code for the finite assertions. Only integer arithmetic is used. The sieve also prepares the data for the small ranges.
+\begin{verbatim}
+from math import isqrt
+N = 22000000
+P = bytearray([1]) * (N+1)
+P[0] = P[1] = 0
+for i in range(2, isqrt(N)+1):
+    if P[i]:
+        P[i*i::i] = bytes((N-i*i)//i+1)
+pr = [i for i in range(2,65537) if P[i]]
+
+def prime(n):
+    if n <= N: return P[n]
+    assert n < 65536**2
+    for p in pr:
+        if p*p > n: break
+        if n % p == 0: return False
+    return True
+
+def good(u,v):
+    if (v+1)**2+4 > 2*u*u: return False
+    for X,h in [((v+1)**2+1-(u+1)**2,u),(v*v-u*u+1,v)]:
+        A, B = (100*(X+2*h))**4, (314*h)**4
+        m = ((A-1)//B).bit_length()
+        if (X+4*h)*(1041*m+5200)**2 >= (3000*(h-81))**2:
+            return False
+    return True
+
+u, steps = 3301, 0
+assert prime(u)
+while u < 4000000000:
+    lo, hi = u, 6*u//5
+    while hi > lo+1:
+        v = (lo+hi)//2
+        if good(u,v): lo = v
+        else: hi = v
+    while lo > u and not prime(lo): lo -= 1
+    assert lo > u and good(u,lo)
+    u, steps = lo, steps+1
+assert (steps,u) == (10890,4001082257)
+\end{verbatim}
+For positive $A,B$, the bit length of $\lfloor(A-1)/B\rfloor$ is the least nonnegative $m$ with $A\le B2^m$. The binary search only proposes an endpoint. The final assertion for each step checks the inequalities again, so monotonicity of the test is unnecessary. The sieve removes exactly the composite integers above one. Trial division by the listed primes suffices by the explicit check $n<65536^2$. The computation reaches the indicated pair of final values.
+\end{proof}
+
+The Lean files use fixed chains ending at $4001316997$, in eight blocks per sign. The certificates there can use a prime $v=kd+1$ with prime $d>\sqrt v$, a base $a$ with $a^{kd}\equiv1\pmod v$ and a modular inverse of $a^k-1$. Indeed, for each prime $s\mid v$, the order of $a$ modulo $s$ divides $kd$ but does not divide $k$. This forces $d\mid s-1$, hence $s>\sqrt v$, proving primality. This is the Pocklington test used in \file{CertCore.lean}. Lemma~\ref{lem:chain} gives a shorter description of a separate finite computation with the same coverage requirement.
+
+\subsection{The initial range}
+The first values of $n$ giving $r_\pm\ge3302$ are
+\[
+ N_-=3302^2+2=10903206,\qquad N_+=3301^2-2=10896599.
+\]
+For $0\le n\le120$ the minus count is zero exactly for $0\le n\le5$. The unique witnesses in this range are
+\[
+\begin{array}{c|cccc}
+ n&6&23,24&111\text{--}116&117\text{--}120\\\hline
+ p&2&11&53&59
+\end{array}
+\]
+For $n=121,122$ use $59,61$, and for $n=123,124$ use $2,61$. For the rest we verify intervals of consecutive $n$ at a time. If $s<p$ are both minus witnesses at $n$ with a common integer square root $q$, the same pair works for every $n\le n'<s+(q+1)^2$. If $p$ is a plus witness with root $q$, it works for $n\le n'<(q+1)^2-p$. The restrictions on $p$ get weaker as $n'$ increases.
+
+The following continuation of the code checks these claims. The variables \verb|a,b| are inclusive endpoints for the candidate primes, and \verb|one| selects a set bit in the sieve.
+\begin{verbatim}
+one = bytes([1])
+def minus(n,p):
+    return 2*p <= n+1 and P[p] and P[isqrt(n-p)]
+for n in range(121):
+    w = [p for p in range(2,(n+1)//2+1) if minus(n,p)]
+    assert (len(w) == 0) == (n <= 5)
+    assert (len(w) == 1) == (n in (6,23,24) or 111 <= n <= 120)
+for n in range(121,125):
+    assert minus(n,59 if n < 123 else 2) and minus(n,61)
+
+n, steps = 125, 0
+while n < 10903206:
+    q = isqrt(n-2)
+    while q >= 2:
+        if P[q]:
+            a = max(2,n-(q+1)**2+1)
+            b = min((n+1)//2,n-q*q)
+            p = P.rfind(one,a,b+1)
+            s = P.rfind(one,a,max(a,p))
+            if s >= 2:
+                n = s+(q+1)**2
+                break
+        q -= 1
+    else: raise ValueError(n)
+    steps += 1
+assert (steps,n) == (3349,10905267)
+
+n, steps = 3, 0
+while n < 10896599:
+    q = isqrt(n+2)
+    while q*q < 2*n:
+        if P[q]:
+            a, b = max(2,q*q-n), min(n-1,(q+1)**2-n-1)
+            p = P.find(one,a,b+1)
+            if p >= 2:
+                n = (q+1)**2-p
+                break
+        q += 1
+    else: raise ValueError(n)
+    steps += 1
+assert (steps,n) == (3476,10903199)
+\end{verbatim}
+The final values show that the two covers extend beyond the required cutoffs. In the minus loop $q\le\lfloor\sqrt{n-2}\rfloor$ guarantees $b\ge2$. In particular a failed search for $p$ gives an empty second search. In both loops every accepted interval strictly advances $n$. Neither cover requires $\RH$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The initial computations prove the three assertions below the corresponding cutoffs. For larger $n$ with $r_\pm<R$, take the step of Lemma~\ref{lem:chain} straddling $r_\pm$, using a strict inequality at its lower end. The two rows above give at least two minus witnesses or a plus witness as appropriate. Section~4 supplies the same conclusions for $r_\pm\ge R$. This exhausts the integers in the theorem.
+\end{proof}
+
+\section{Lean statements and dependence on RH}\label{sec:formal}
+The three declarations in the archive \cite{archive} are named \file{Conjectures.Oeis.A237720Conjecture1}, \file{Conjectures.Oeis.A237720Conjecture2} and \file{Conjectures.Oeis.A237720Conjecture3}. Their time stamps below are UTC on 16 December 2026, with verification and merge shown separately. The listed hashes abbreviate proof commits in the Goldbach source repository \cite{source}.
+\begin{center}
+\begin{tabular}{lllll}
+Result & Commit & Verified & Merged & Pull request\\\hline
+Positivity & \texttt{b780d194de04} & 17:41:08 & 17:44:46 & \href{https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/11876}{11876}\\
+Uniqueness & \texttt{8c5a949151d6} & 20:58:36 & 21:00:02 & \href{https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/11922}{11922}\\
+Plus sign & \texttt{00b4fc817d84} & 17:41:17 & 17:44:46 & \href{https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/11876}{11876}
+\end{tabular}
+\end{center}
+
+The finite checker for each sign is independent of the analytic premise. The estimates in \file{FejerWindow.lean} and the strengthened \file{Window.lean} take \file{RiemannHypothesis} explicitly. The argument with a forbidden prime is \file{Fish237.sparse_lambda} in \file{Spare.lean}. Applying the avoidance theorem first with forbidden value zero and then with the prime just obtained gives the two witnesses used in \file{Fish237.classification}. The positivity and plus-sign developments have separate one-witness constructions. The exposition above combines them using the stronger bound.
+
+The three entries obtain RH from \file{riemannHypothesis} in \file{Main.lean}. Its proof is \file{New.zeta_zeros_on_line New.grh}. The top-level statements therefore have no explicit RH parameter. The mathematics here uses only the ordinary zeta-function hypothesis. The archived derivation of that input passes through a stronger external result on Dirichlet $L$-functions. We do not establish the external result in this paper.
+
+The archive records the frozen statements, file digests, submission identifiers and import information in \file{results.json}. Under Lean 4.36.0 with the pinned Mathlib revision, an individual replay from the collection root can be requested by replacing the last digit below by $1$, $2$ or $3$.
+\begin{verbatim}
+lake exe cache get
+python3 audit.py --lean --task L-oeis-a237720-conjecture-1
+\end{verbatim}
+The script builds the specified module, checks its declaration against the recorded statement and requests the axioms. We report the upstream verification records. The finite calculations in Section~\ref{sec:finite} were recomputed for this exposition. No independent full replay of the Lean dependency graph is claimed.
+
+\section*{Acknowledgements and AI disclosure}
+We thank Zhi-Wei Sun for the questions and the Formal Conjectures Authors for the Lean formulations \cite{formal}. The Goldbach records credit \texttt{@zhilizeng6648} (reported model \texttt{gemini-4-neon}) for positivity and the plus sign, and \texttt{@lucifer-st} (\texttt{gpt-6}) for the uniqueness proof building on the former interval construction. The formalization uses the Goldbach adaptation of Andrew V. Sutherland's work on Schoenfeld's bound, with preliminaries from the Prime Number Theorem And project and RHPrimeError. The imported GRH development credits Levent Alp\"oge with Claude. AI assistance was used in reconstructing the arguments, drafting this exposition and preparing the finite checks. The paper is a mathematical account of the cited submissions and does not imply endorsement by the contributors or the proposer.
+
+\begin{thebibliography}{9}
+\bibitem{sun} Z.-W. Sun, \emph{Number of primes $p\le(n+1)/2$ with $\lfloor\sqrt{n-p}\rfloor$ prime}, OEIS A237720, 12 February 2014. \url{https://oeis.org/A237720}.
+\bibitem{formal} The Formal Conjectures Authors, \emph{OEIS 237720}, Lean statements, revision \texttt{3bc39c3ca064}. \href{https://github.com/google-deepmind/formal-conjectures/blob/3bc39c3ca064f803f3c959ece04039846e6b3b33/FormalConjectures/OEIS/237720.lean}{Source file}.
+\bibitem{yu} Y. Yu, \emph{The positivity part of Sun's conjecture on OEIS A237720 holds under the Riemann Hypothesis}, preprint, version 2, 7 December 2026. \url{https://doi.org/10.5281/zenodo.24911281}.
+\bibitem{yuasym} Y. Yu, \emph{A uniform asymptotic for prime square-root witnesses in OEIS A237720}, preprint, 2026. \url{https://zenodo.org/records/24770186}.
+\bibitem{yuinterval} Y. Yu, \emph{Sun's prime-witness conjecture (OEIS A237720): An asymptotic on every window of length $n^{5/6+\varepsilon}$}, preprint, 2026. \url{https://zenodo.org/records/24803673}.
+\bibitem{dav} H. Davenport, \emph{Multiplicative Number Theory}, third edition, revised by H. L. Montgomery, Graduate Texts in Mathematics 74, Springer, 2000.
+\bibitem{schoenfeld} L. Schoenfeld, Sharper bounds for the Chebyshev functions $\theta(x)$ and $\psi(x)$. II, \emph{Math. Comp.} \textbf{30} (1976), 337--360.
+\bibitem{archive} OurGoldbachProofs, \emph{Zhi-Wei Sun's conjectures in Lean}, collection snapshot \texttt{608c63b42937}. \href{https://github.com/OurGoldbachProofs/zhi-wei-sun-conjectures/tree/608c63b429372fc278c65ae149410c16f91d268d}{Lean sources and verification records}.
+\bibitem{source} Goldbach.tech contributors, \emph{Goldbach proofs}, snapshot \texttt{07f15cafee1a}. \href{https://github.com/CGandGameEngineLearner/goldbach-proofs/tree/07f15cafee1a22092d8b8d2ecd15dc860945b414/lean/Conjectures/Oeis}{Original OEIS submissions}.
+\end{thebibliography}
+\end{document}

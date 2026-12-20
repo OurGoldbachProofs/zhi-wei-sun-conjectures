@@ -1,6 +1,8 @@
 # 孙智伟猜想的 Lean 证明与反例 / Zhi-Wei Sun’s conjectures in Lean
 
-[逐题目录 · 22 项](CATALOG.md) · [可机读记录](results.json) · [Goldbach 研究台](https://www.goldbach.tech/problems/oeis/) · [复现脚本](audit.py)
+[英文手稿 · PDF 与 arXiv 源码包](papers/README.md) · [逐题目录 · 22 项](CATALOG.md) · [可机读记录](results.json) · [Goldbach 研究台](https://www.goldbach.tech/problems/oeis/) · [复现脚本](audit.py)
+
+每个 OEIS 编号对应一篇英文研究稿，共 13 篇。正文注明先行工作、证明依赖、计算证书和 AI 参与。稿件尚待数学审阅，未提交 arXiv。Lean 核验的对象为目录中所列声明，手稿中的推导须另行审读。
 
 每个非负整数都能写成一个三角数、一个平方数和一个五边形数之和吗？[A240088](CATALOG.md#a240088) 的答案是肯定的。另一个看似相近的问题要求任意三种连续阶数的多边形数之和覆盖所有充分大的整数。[A160324 第五问](CATALOG.md#a160324-goal-5) 给出反例，阶数取 34、35、36 时会漏掉无穷多个整数。
 
@@ -29,7 +31,7 @@ This collection covers 22 Goldbach.tech verdicts on questions posed by Zhi-Wei S
 | [A157237](CATALOG.md#a157237-goal-main) | 素数与两项二幂的混合表示，原例外清单遗漏了一个下标 · Incomplete exception list | 1 |
 | [A160324](CATALOG.md#a160324-goal-5) | 连续三阶多边形数的最终表示性 · Failure of eventual representation | 1 |
 | [A234360](CATALOG.md#a234360-conjecture-1) | 欧拉函数指数与素数的三问，反例分别为 4722、7588、3998 · Three prime assertions | 3 |
-| [A261876](CATALOG.md#a261876-conjecture-3) | 七组系数的联合四平方断言在 (42,98,14)、n=56271 处失败 · Restricted four squares | 1 |
+| [A261876](CATALOG.md#a261876-conjecture-3) | 历史七组系数的联合四平方断言在 (42,98,14)、n=56271 处失败，后续论文已删去这组系数 · Historical four-square claim | 1 |
 
 **收录边界**　以 [Goldbach 主仓快照](https://github.com/CGandGameEngineLearner/goldbach-proofs/tree/07f15cafee1a22092d8b8d2ecd15dc860945b414) 和 2026-12-20 北京时间查询的 OEIS 分站为据。逐项比对 OEIS 评论与署名。孙智伟的 [24 猜想 A281976](https://www.goldbach.tech/problems/oeis/?lemma=L-oeis-a281976) 在本次查询时仍开放。A079727 中 Peter Bala 的后续问题不计入本集。欢迎提供遗漏项的原始出处和验收记录。
 

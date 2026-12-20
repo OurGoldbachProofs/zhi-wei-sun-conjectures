@@ -1,0 +1,232 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\N}{\mathbb N}
+\newcommand{\ord}{\operatorname{ord}}
+\title{Coprime semiprime witnesses for a Catalan divisibility conjecture of Zhi-Wei Sun}
+\author{OurGoldbachProofs}
+\date{}
+\hypersetup{pdfauthor={OurGoldbachProofs},pdftitle={Zhi-Wei Sun conjectures -- OEIS A248123}}
+\begin{document}
+\setlength{\emergencystretch}{4em}
+\maketitle
+
+\begin{abstract}
+For every positive integer $n$ there are infinitely many products $m=pq$ of
+distinct primes, coprime to $n$, for which $mn$ divides the Catalan number
+$C_{m+n}$. We describe the construction underlying the Goldbach Lean entry
+for OEIS A248123. A single reduced residue class forces the contribution
+of $n$. The interval $q/2<p\leq 3q/5$ forces carries at both $p^2$ and
+$q^2$. We give a proof using the prime number theorem for fixed arithmetic
+progressions and explain the cyclotomic prime-ideal estimate used in the
+formal implementation. The existence assertion already has a semiprime
+proof due to Zedan Soorya.
+\end{abstract}
+
+\section{The question and the construction}
+Write $C_N=\binom{2N}{N}/(N+1)$ for $N\geq0$. In 2014 Zhi-Wei Sun
+introduced the sequence A248123 \cite{oeis}, defined by taking the least
+element of
+\[
+ S_n=\{m\in\N:m>0,\ \gcd(m,n)=1,\ mn\mid C_{m+n}\}.
+\]
+He asked whether $S_n$ is nonempty for every $n\geq1$. The difficulty in
+prescribing a residue class for $m$ is that $m$ itself must divide the
+resulting Catalan number. Its prime factors have to contribute additional
+carries, beyond those prescribed for the primes dividing $n$.
+
+Zedan Soorya's solution, posted on 13 November 2026 in the comments to
+A248123 \cite{oeis}, chooses two primes $u,r$ with $3u/2\leq r<2u$ and
+imposes congruences on $ru+n$ at prime powers dividing $n$. We follow
+the same semiprime principle. The implementation \cite{gold} uses the
+fixed residues $-2$ and $-3$ for the odd and even parts, respectively,
+and puts the smaller prime in the class $1$. This permits a direct
+cyclotomic argument for the interval containing it. For work on the
+separate question of finding a \emph{prime} witness, see Yu \cite{yu}.
+
+\begin{theorem}\label{t:main}
+Fix $n=2^a u\geq1$, where $u$ is odd, and put $M=2^{a+3}u^4$.
+There is a unit class $b$ modulo $M$ such that for every sufficiently
+large prime $q\equiv b\pmod M$ there is a prime
+\[
+ q/2<p\leq 3q/5,\qquad p\equiv1\pmod M.
+\]
+Every such pair satisfies $pq\in S_n$. In particular $S_n$ contains
+arbitrarily large squarefree semiprimes.
+\end{theorem}
+
+The assertion about arbitrarily large witnesses is a consequence of
+the construction in this paper. The archived top-level Lean statement
+asserts the positivity of the least witness.
+
+\section{Forcing the prime powers of the fixed integer}
+For a prime $\ell$, write $v_\ell$ for its additive valuation. Denote the
+least nonnegative residue of $N$ modulo $d$ by $[N]_d$.
+\begin{lemma}\label{l:carry}
+For all $N\geq0$ one has
+\[
+ v_\ell(C_N)+v_\ell(N+1)=
+ \sum_{i\geq1}\mathbf 1_{\{2[N]_{\ell^i}\geq\ell^i\}}.
+\]
+In particular, a residue $-c\pmod{\ell^i}$ with $1\leq c\leq\ell^i/2$
+contributes one to the sum.
+\end{lemma}
+\begin{proof}
+Counting multiples of each $\ell^i$ in a factorial, and using
+$(N+1)C_N(N!)^2=(2N)!$, gives the summands
+\[
+ \left\lfloor\frac{2N}{\ell^i}\right\rfloor-
+ 2\left\lfloor\frac{N}{\ell^i}\right\rfloor
+ =\left\lfloor\frac{2[N]_{\ell^i}}{\ell^i}\right\rfloor.
+\]
+They are zero for $\ell^i>2N$ and otherwise either zero or one.
+When the residue is $\ell^i-c$, the last floor is one under the stated
+condition. This is the carry interpretation of Kummer's theorem.
+\end{proof}
+
+\begin{lemma}\label{l:crt}
+There exists $b\in(\mathbb Z/M\mathbb Z)^\times$ such that for every
+positive $m\equiv b\pmod M$ we have $\gcd(m,n)=1$ and $n\mid C_{m+n}$.
+\end{lemma}
+\begin{proof}
+Choose a class $R$ by the Chinese remainder theorem, with
+\[
+ R\equiv\begin{cases}0 &a=0,\\-3 &a>0\end{cases}
+ \pmod{2^{a+3}},\qquad R\equiv-2\pmod{u^4}.
+\]
+The second congruence is vacuous when $u=1$. Set $b=R-n\pmod M$.
+In both parity cases $R-n$ is odd. For every odd prime $\ell\mid u$
+it is congruent to $-2$ modulo $\ell$, so $b$ is a unit. Since $n\mid M$,
+every member $m$ of this class is coprime to $n$.
+
+Set $N=m+n$. For an odd prime power $\ell^e\parallel n$, $e\geq1$,
+we have $4e\geq e+3$ and hence $N\equiv-2\pmod{\ell^{e+3}}$.
+The denominator $N+1$ is a unit at $\ell$. Every $i$ from $2$ to
+$e+3$ gives a carry by Lemma~\ref{l:carry}, since $\ell^i\geq9$.
+Thus $v_\ell(C_N)\geq e+2$.
+
+If $a>0$ then $N\equiv-3\pmod{2^{a+3}}$. Now $N+1\equiv-2\pmod4$,
+so $v_2(N+1)=1$. The indices $i=3,\ldots,a+3$ provide $a+1$ carries,
+leaving at least $a$ after division by $N+1$. If $a=0$, there is no
+power of two to supply. Multiplying the prime powers proves the claim.
+\end{proof}
+
+\section{The two moving primes}
+\begin{lemma}\label{l:two}
+Suppose $p,q$ are primes with $n+1<p$, $3p<2q$ and $q<2p$.
+Then $pq\mid C_{pq+n}$.
+\end{lemma}
+\begin{proof}
+We have $p<q$. Put $N=pq+n$. Both primes exceed $n+1$, so neither
+divides $N+1$. The division $N=p^2+p(q-p)+n$ gives
+\[
+ \frac{p^2}{2}<p(q-p)+n\leq p(p-1)+n<p^2.
+\]
+Here $2(q-p)>p$ supplies the lower bound and $q\leq 2p-1$ supplies the
+upper one. Thus the term $i=2$ for $p$ in Lemma~\ref{l:carry} is one.
+At $q$ we have
+\[
+ \frac{q^2}{2}<pq+n\leq(q-1)q+n<q^2,
+\]
+so the same term contributes one for $q$. The primes are distinct.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{t:main}]
+Fix the class $b$ of Lemma~\ref{l:crt}. For fixed $M$ the prime number
+theorem in arithmetic progressions \cite{davenport} gives
+\[
+ \pi(3X/5;M,1)-\pi(X/2;M,1)\sim\frac{X}{10\varphi(M)\log X}.
+\]
+The main term is positive and tends to infinity. By Dirichlet's theorem
+we may take an arbitrarily large prime $q\equiv b\pmod M$, exceeding
+$2n+20$ and the threshold for positivity. Set $X=q$ and take any prime
+$p$ counted by the difference. Then $p>n+1$, $q<2p$, and
+$3p\leq9q/5<2q$. By Lemma~\ref{l:two}, $pq\mid C_{pq+n}$.
+Since $pq\equiv b\pmod M$, Lemma~\ref{l:crt} supplies both
+$n\mid C_{pq+n}$ and $\gcd(n,pq)=1$. These divisibilities combine, and
+$pq>q^2/2$ proves unboundedness.
+\end{proof}
+
+\section{Recovering the interval step in the Lean proof}
+The proof above only needs a qualitative theorem for fixed $M$. For
+comparison we give the argument used in the archived development, in
+which the progression $1\pmod M$ is obtained from prime ideals. Put
+$K=\mathbb Q(\zeta_M)$ and $d=[K:\mathbb Q]$. Write $N\mathfrak p$ for
+the absolute norm and define
+\[
+ \psi_K(T)=\sum_{\mathfrak p}\ \sum_{j\geq1,\ (N\mathfrak p)^j\leq T}
+ \log N\mathfrak p,
+\]
+where the outer sum is over nonzero prime ideals. The estimate used by
+\texttt{Conjectures.\allowbreak Erdos.Ea14IdealPsi} implies, for fixed $K$,
+$\psi_K(T)=T+O_K(\sqrt T\log^2 T)$ as $T\to\infty$.
+The formal dependency chain includes the extended Riemann hypothesis
+development \cite{ideal}. The preceding paper proof avoids any need for
+the square-root error term.
+
+Indeed, the difference between the values at $3X/5$ and $X/2$ is
+$X/10+O_K(\sqrt X\log^2 X)$. Write $N\mathfrak p=\ell^f$ for the
+rational prime $\ell$ below $\mathfrak p$. Terms with $fj\geq2$ have
+$\ell\leq\sqrt X$. There are at most $d$ prime ideals over each $\ell$,
+and for each ideal the number of admissible $j$ multiplied by
+$\log N\mathfrak p$ is at most $\log X$. Thus all such terms together
+contribute at most $d\sqrt X\log X$. For large $X$ a norm $\ell$ with
+$f=j=1$ remains in the desired interval.
+
+Taking $X>2M$ ensures $\ell\nmid M$. In the residue field $\mathbb F_\ell$
+the image of $\zeta_M$ has order $M$. In fact, evaluating
+$(T^M-1)/(T-1)$ at $T=1$ gives
+$\prod_{j=1}^{M-1}(1-\zeta_M^j)=M$, so no factor vanishes after reduction.
+Consequently $M\mid\ell-1$. This explains the asymmetric choice of the
+two classes in the construction.
+
+\section{Formal evidence and scope}
+The declaration \texttt{Conjectures.\allowbreak Oeis.A248123Problem} in
+\cite{gold} takes $a(n)=\inf S_n$ in the natural numbers. In Lean the
+empty set has natural infimum zero, while an inhabited subset contains
+its infimum. Since every member here is positive, $a(n)>0$ is equivalent
+to existence. The implementation treats $n=1$ with $m=1$. For other
+$n$ the principal steps are \texttt{exists\_crt\_modulus\_for\_n},
+\texttt{exists\_prime\_modEq\_one\_in\_interval} and the two prime
+divisibility lemmas in \texttt{OeisA248123Proof}.
+
+The Goldbach record for \texttt{L-oeis-a248123-problem} reports a
+verified proof, merged on 16 December 2026 at 08:45:13 UTC.
+The archive pins Lean 4.36.0 and Mathlib revision \texttt{fc4f59e577fe}.
+From its root, the command
+\begin{verbatim}
+python3 audit.py --lean --task L-oeis-a248123-problem
+\end{verbatim}
+requests an isolated build, type comparison and axiom report. We rely on
+the recorded verdict and do not claim a fresh full replay or priority.
+
+\section*{Acknowledgements and AI disclosure}
+We thank Zhi-Wei Sun for the problem, Zedan Soorya for the earlier
+semiprime proof, The Formal Conjectures Authors for the formal problem
+statement, and the Goldbach, Lean and Mathlib contributors. The recorded
+submitter is \texttt{@zhilizeng6648}, with model \texttt{gemini-4-neon}.
+The Goldbach prime-ideal and extended Riemann hypothesis developments
+provide upstream formal inputs. An AI assistant prepared this exposition
+from the archived sources and records. The account and model identify the
+submission and do not assign priority for the mathematical argument.
+
+\begin{thebibliography}{9}
+\bibitem{oeis} Z.-W. Sun, OEIS A248123, 1 October 2014, including the
+comment of Z. Soorya, 13 November 2026. \url{https://oeis.org/A248123}.
+\bibitem{yu} Y. Yu, \emph{Prime witnesses for OEIS A248123}, Zenodo,
+2026. \url{https://zenodo.org/records/24707533}.
+\bibitem{davenport} H. Davenport, \emph{Multiplicative Number Theory},
+3rd ed., revised by H. L. Montgomery, Springer, 2000.
+\bibitem{gold} Goldbach contributors,
+\href{https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/f3b2e6545ed9b8466c917cb9eb46ce74216f6c38/lean/Conjectures/Oeis/A248123Problem.lean}{A248123 Lean entry},
+\href{https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/11709}{PR 11709},
+\href{https://www.goldbach.tech/api/v1/tasks/L-oeis-a248123-problem}{task record}.
+\bibitem{ideal} Goldbach contributors,
+\href{https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/07f15cafee1a22092d8b8d2ecd15dc860945b414/lean/Conjectures/Erdos/Ea14IdealPsi.lean}{Ideal Chebyshev estimate}
+and \href{https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/07f15cafee1a22092d8b8d2ecd15dc860945b414/lean/Conjectures/Goldbach/AlpogeExtendedRiemannHypothesis.lean}{extended Riemann hypothesis dependency}.
+\end{thebibliography}
+\end{document}

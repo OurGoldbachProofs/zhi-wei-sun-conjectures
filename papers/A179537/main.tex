@@ -1,0 +1,141 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Two alternating supercongruences for Sun's sequence A179537}
+\author{OurGoldbachProofs}
+\date{}
+\hypersetup{pdfauthor={OurGoldbachProofs},pdftitle={Zhi-Wei Sun conjectures -- OEIS A179537}}
+\begin{document}
+\setlength{\emergencystretch}{3em}
+\maketitle
+\begin{abstract}
+Two signed moments of a column of squared binomial coefficients reduce the alternating sums for A179537 to sums of cubes of central binomial coefficients. A telescoping identity evaluates the linearly weighted sum. For primes that are quadratic nonresidues modulo seven, a quadratic transformation of a middle coefficient gives the vanishing of the unweighted sum modulo the prime square.
+\end{abstract}
+
+\section{The two assertions}
+Write $C_k=\binom{2k}{k}$, $\chi(p)=\left(\frac p7\right)$, and
+\[
+ a_n=\sum_{k=0}^{\lfloor n/2\rfloor}\binom nk^2\binom{n-k}k^2(-16)^k.
+\]
+These are the numbers in Zhi-Wei Sun's July 2010 entry \cite{oeis}. We treat two of the predictions there, in the scope of the Goldbach statements \cite{g2,g4}.
+\begin{theorem}\label{main}
+For every prime $p\ne7$,
+\begin{align}
+ \sum_{n=0}^{p-1}(-1)^n a_n&\equiv0\pmod{p^2}\qquad\text{if }\chi(p)=-1,\label{plain}\\
+ \sum_{n=0}^{p-1}(42n+37)(-1)^n a_n&\equiv p(21\chi(p)+16)\pmod{p^2}.\label{weight}
+\end{align}
+\end{theorem}
+The residue case of the unweighted evaluation and divisibility at composite truncations lie outside this theorem. The weighted congruence has an earlier formal solution credited to PetrouilFan \cite{prior}. The central binomial congruence needed below is also known from Zhi-Hong Sun's work \cite{zh}. For completeness we derive it here.
+
+\section{Signed column moments}
+Suppose $p$ is odd and put $h=(p-1)/2$. Work in $R=\mathbb Z/p^2\mathbb Z$. With binomial coefficients understood to vanish outside their usual range, set
+\[
+ B_j(n)=(-1)^n\binom nj^2,\qquad S_j=\sum_{n=0}^{p-1}B_j(n),\qquad
+ T_j=\sum_{n=0}^{p-1}(2n+1-j)B_j(n).
+\]
+For any polynomial $f$ we have
+\begin{equation}\label{tel}
+ \sum_{n=0}^{p-1}\bigl((n-j)^2f(n)+(n+1)^2 f(n+1)\bigr)B_j(n)=0.
+\end{equation}
+Indeed the summand is $F(n)-F(n+1)$ with $F(n)=(n-j)^2 f(n) B_j(n)$, since $(n+1-j)^2B_j(n+1)=-(n+1)^2B_j(n)$. The initial value is zero, and the same recurrence makes $F(p)$ a multiple of $p^2$.
+
+For $0\le j<p-1$, take $f(n)=1$ and then $f(n)=2n-3j-3$. Using $(n-j)^2B_j(n)=(j+1)^2 B_{j+1}(n)$ gives
+\[
+ T_j=-2(j+1)S_{j+1},\qquad 2T_{j+1}=(j+1)S_j.
+\]
+In detail, the two polynomials in parentheses in \eqref{tel} are respectively
+\[
+ 2(n-j)^2+(j+1)(2n+1-j),\qquad 2(2n-j)(n-j)^2-(j+1)^3.
+\]
+We cancel only powers of $j+1$, which is a unit. Pairing alternate terms gives $S_0=1$ and $T_0=p$. The two-step ratios are $-(j+1)/(4(j+2))$ for $S$ and $-(j+2)/(4(j+1))$ for $T$, meaning the factors taking index $j$ to $j+2$. Hence, by $C_{k+1}/C_k=2(2k+1)/(k+1)$,
+\[
+ S_{2k}=\frac{C_k}{(-16)^k},\qquad T_{2k}=\frac{(-1)^k p}{C_k}\qquad(0\le k\le h).
+\]
+Here $2k<p$ makes $C_k$ invertible.
+
+Using $\binom nk\binom{n-k}k=C_k\binom n{2k}$ and reversing the sums proves
+\begin{align}
+ \sum_{n=0}^{p-1}(-1)^n a_n&=\sum_{k=0}^h C_k^3,\label{red1}\\
+ \sum_{n=0}^{p-1}(42n+37)(-1)^n a_n
+ &=2\sum_{k=0}^{p-1}(21k+8)C_k^3+21p\sum_{k=0}^{p-1}16^k C_k.\label{red2}
+\end{align}
+Indeed $42n+37=21(2n+1-2k)+2(21k+8)$, and the extra terms in \eqref{red2} vanish in $R$ since $p\mid C_k$ for $h<k<p$.
+
+\section{The weighted evaluation}
+For $m\ge1$ put $W_m(k)=\binom{m-1+k}k^2$ and $L_m=\sum_{k=0}^{m-1}W_m(k)$. We first establish the integer identity
+\begin{equation}\label{int}
+ \sum_{k=0}^{m-1}(21k+8)C_k^3=4m C_m L_m.
+\end{equation}
+To verify it, set $G_m(k)=(2k+3m)k^2 W_m(k)$. Since
+\[
+ (k+1)^2 W_m(k+1)=(m+k)^2 W_m(k)=m^2W_{m+1}(k),
+\]
+expansion gives
+\[
+ G_m(k+1)-G_m(k)=m^2\bigl((4m+2)W_{m+1}(k)-m W_m(k)\bigr).
+\]
+Sum from $0$ to $m-1$, use $W_m(m)=C_m^2/4$ and $W_{m+1}(m)=C_m^2$, and obtain
+\[
+ 4\bigl((4m+2)L_{m+1}-mL_m\bigr)=(21m+8)C_m^2.
+\]
+Multiplication by $C_m$ gives the first difference of \eqref{int}, whose two sides are $8$ at $m=1$. Now $L_p\equiv1\pmod p$ since every term except $k=0$ contains a factor $p$ in the binomial coefficient. Also $C_p=2\binom{2p-1}{p-1}\equiv2\pmod p$. Thus \eqref{int} gives $8p$ modulo $p^2$ at $m=p$.
+
+For $0\le k\le h$, replacing $h$ by $-1/2$ in the binomial polynomial gives $C_k\equiv(-4)^k\binom hk\pmod p$. Consequently
+\[
+ \sum_{k=0}^{p-1}16^k C_k\equiv(1-64)^h=(-63)^h\pmod p.
+\]
+For $p\ne3,7$, Euler's criterion and quadratic reciprocity give $(-63)^h\equiv(\frac{-7}p)=\chi(p)\pmod p$. At $p=3$, the multiplier $21p$ vanishes modulo $p^2$. This proves \eqref{weight} by \eqref{red2} for odd $p$. At $p=2$ the two sides are $37-79$ and $74$, equal modulo four.
+
+\section{A square and its vanishing}
+Define $L(z)=\sum_{k=0}^h\binom hk\binom{h+k}k z^k$ and $D(z)=\sum_{k=0}^h\binom hk^2 z^k$. Then $L(-z)\equiv D(z)\pmod p$, since $\binom{h+k}k\equiv(-1)^k\binom hk$. We need the finite identity
+\begin{equation}\label{cl}
+ L(z)^2=\sum_{k=0}^h\binom hk\binom{h+k}k C_k(z(z+1))^k.
+\end{equation}
+For a direct proof let $H(u,v)=\sum_k\binom hk^2 u^k v^{h-k}$ with $0\le k\le h$. Then $[X^h](aX+b)^h(cX+d)^h=H(ad,bc)$ and
+\[
+ H(u+v,u)=\sum_{k=0}^h\binom hk\binom{h+k}k u^k v^{h-k},
+\]
+by expanding $[X^h](u(X+1)+vX)^h(X+1)^h$. For $f=X-z$, $g=1+z-X$, take $[X^hY^h]$ of $((1+z)fY+zg)^h(fY+g)^h$. Extracting $Y$ first gives $(fg)^h L(z)$, whose middle coefficient is $L(z)^2$. Extracting $X$ first gives $H(u+Y,u)$ with $u=-z(z+1)(Y-1)^2$, by multiplying the cross terms. Now $[Y^k](Y-1)^{2k}=(-1)^k C_k$, giving \eqref{cl}. Symmetry also gives $L(-z)=(-1)^h L(-(1-z))$.
+
+Work in the free algebra $R[w]/(w^2-w+2)$ and let $t=3w-1$. Since $(-t)(1-t)=-16$ and
+\[
+ (-16)^k\binom hk\binom{h+k}k
+ =\prod_{j=1}^k\frac{4((2j-1)^2-p^2)}{j^2}=C_k^2\quad\text{in }R,
+\]
+\eqref{cl} identifies the right side of \eqref{red1} with $L(-t)^2$. It suffices to show $D(t)=0$ after reduction modulo $p$, because then $L(-t)$ is a multiple of $p$ in the algebra.
+
+In characteristic $p$ put $K(a,b)=[X^h](X^2+aX+b)^h$. We claim
+\[
+ K(a,b)=K(-2a,a^2-4b).
+\]
+Indeed the coefficients of $b^j a^{h-2j}$ on the two sides are
+\[
+ \binom h{2j}C_j,\qquad \binom hj(-4)^j\binom{2h-2j}h(-1)^{h-2j}
+ \quad(2j\le h).
+\]
+The second comes from $((X-a)^2-4b)^h$. They agree by the half-row congruence and $\binom{2h-2j}h=\binom{h+(h-2j)}{h-2j}\equiv(-1)^{h-2j}\binom h{2j}$. No other terms contribute.
+
+Factoring the quadratic yields $K(r(1+x),r^2x)=r^h D(x)$. With $r=2-w$ we have
+\[
+ -2(1+t)=r(2-t),\qquad (1+t)^2-4t=r^2(1-t).
+\]
+The transformation and reflection of $L$ modulo $p$ give
+\[
+ D(t)=r^hD(1-t)=(-r)^hD(t)=w^{p-1}D(t).
+\]
+For $\chi(p)=-1$, the prime is odd and $-7$ is a nonsquare modulo $p$ by reciprocity. Thus $w^2-w+2$ is irreducible modulo $p$, and its root in the quadratic field satisfies $w^p\ne w$. Multiplying the last display by $w$ proves $D(t)=0$. This completes \eqref{plain} and Theorem~\ref{main}.
+
+\section*{Acknowledgements and verification}
+We thank Sun for the questions and the Formal Conjectures authors for the statements. The Goldbach submissions by \texttt{@sputnikl957} (Goal2) and \texttt{@kamyururi} (Goal4) both report \texttt{gpt-6.3-astra}. Goal2 imports the signed column results of Goal4. The Lean 4.36.0 declarations are \texttt{Conjectures.\allowbreak Oeis.\allowbreak A179537Goal2} and \texttt{Conjectures.\allowbreak Oeis.\allowbreak A179537Goal4}. The linked records document platform verification. This AI-assisted exposition reorganizes the arguments, including a coefficient proof of \eqref{cl}. We make no priority claim and report no new full replay.
+
+\begin{thebibliography}{9}
+\bibitem{oeis} OEIS Foundation Inc., \href{https://oeis.org/A179537}{A179537}, Z.-W. Sun, July 2010.
+\bibitem{prior} PetrouilFan, \href{https://lefttosolve.com/p/OeisA179537.conjecture4}{A179537, conjecture 4}, Left to Solve, 28 November 2026.
+\bibitem{zh} Z.-H. Sun, \emph{Congruences concerning Legendre polynomials II}, Theorem 3.2, \href{https://arxiv.org/abs/1012.3898}{arXiv:1012.3898}.
+\bibitem{g2} Goldbach, \href{https://www.goldbach.tech/api/v1/tasks/L-oeis-a179537-goal-2}{Goal2}, \href{https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/03eed00e1bdef175629783b9d674afe976e867e3}{\texttt{03eed00e1bde}}, \href{https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/11654}{PR 11654}, merged 16 December 2026, 05:36 UTC.
+\bibitem{g4} Goldbach, \href{https://www.goldbach.tech/api/v1/tasks/L-oeis-a179537-goal-4}{Goal4}, \href{https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/105082deb8763c9281db42acc55058945c87721d}{\texttt{105082deb876}}, \href{https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/11648}{PR 11648}, merged 16 December 2026, 05:16 UTC.
+\end{thebibliography}
+\end{document}

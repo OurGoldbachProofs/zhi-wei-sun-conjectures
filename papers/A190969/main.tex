@@ -1,0 +1,122 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{A Lucas-weighted sum of cubes of central binomial coefficients modulo prime squares}
+\author{OurGoldbachProofs}
+\date{}
+\hypersetup{pdfauthor={OurGoldbachProofs},pdftitle={Zhi-Wei Sun conjectures -- OEIS A190969}}
+\begin{document}
+\setlength{\emergencystretch}{3em}
+\maketitle
+\begin{abstract}
+We prove the prime-square congruence proposed by Zhi-Wei Sun for OEIS A190969. Averaging two binomial rows gives a quadratic transformation modulo $p^2$. After squaring, the transformation identifies the two conjugate sums attached to the Lucas recurrence. Taking a coordinate in a free quadratic algebra treats the ramified prime $7$ on the same footing as all other odd primes.
+\end{abstract}
+
+\section{Statement and context}
+Let $u_0=0$, $u_1=1$, and $u_{j+2}=5u_{j+1}-8u_j$. Write $C_k=\binom{2k}{k}$. The question in Sun's 2013 comment on A190969 concerns a sum in which the Lucas sequence is sampled at indices divisible by four \cite{oeis,sun}.
+\begin{theorem}\label{thm}
+For every odd prime $p$,
+\[
+ S_p=\sum_{k=0}^{p-1}u_{4k}\frac{C_k^3}{(-4096)^k}\equiv0\pmod{p^2}.
+\]
+\end{theorem}
+The denominators are units at every prime in the theorem. We leave aside the stronger prediction modulo $p^3$ for $p\equiv1,2,4\pmod7$. For background on central binomial sums see Zhi-Hong Sun \cite{zh}. Earlier formal work is recorded in \cite{fc}. We give the argument of the Goldbach development \cite{lean}, with a two-variable coefficient proof of the finite square identity also used in the study of A179537.
+
+\section{A finite square identity}
+For $n\ge0$ put
+\[
+ H(a,b)=\sum_{k=0}^n\binom nk^2 a^k b^{n-k},\qquad
+ J(a,b)=\sum_{k=0}^n\binom nk\binom{n+k}k a^k b^{n-k}.
+\]
+Both forms are homogeneous of degree $n$, and $H$ is symmetric. The binomial theorem gives
+\begin{equation}\label{mid}
+ [X^n](aX+b)^n(cX+d)^n=H(ad,bc),\qquad J(u,v)=H(u+v,u).
+\end{equation}
+For the second identity, take the middle coefficient of $(u(X+1)+vX)^n(X+1)^n$. Choosing $k$ copies of $u(X+1)$ leaves the coefficient $[X^k](1+X)^{n+k}$. In particular,
+\begin{equation}\label{ref}
+ J(-z,1)=(-1)^nJ(-(1-z),1).
+\end{equation}
+
+\begin{lemma}\label{square}
+Over every commutative ring,
+\[
+ J(z,1)^2=\sum_{k=0}^n\binom nk\binom{n+k}k C_k\bigl(z(z+1)\bigr)^k.
+\]
+\end{lemma}
+\begin{proof}
+Set $f=X-z$, $g=1+z-X$. Extract $[X^nY^n]$ from
+\[
+ ((1+z)fY+zg)^n(fY+g)^n.
+\]
+Taking $Y$ first gives $(fg)^nJ(z,1)$ by \eqref{mid}, and the middle coefficient of $(fg)^n$ is again $J(z,1)$. Taking $X$ first gives $H(ad,bc)$ where
+\[
+ a=(1+z)Y-z,\quad b=-z(z+1)(Y-1),\quad c=Y-1,\quad d=1+z-zY.
+\]
+Since $ad=bc+Y$, this is $J(-z(z+1)(Y-1)^2,Y)$. The factor $Y^{n-k}$ in its $k$th summand leaves $[Y^k](Y-1)^{2k}=(-1)^k C_k$. The two signs cancel.
+\end{proof}
+
+\section{Averaging the two rows}
+Fix $n=(p-1)/2$. Work throughout in an algebra over $R=\mathbb Z/p^2\mathbb Z$. For $0\le k<p$ put $a_k=\binom nk$ and $b_k=(-1)^k\binom{n+k}k$. These are the values at $p$ and $-p$ of
+\[
+ P_k(T)=\prod_{j=1}^k\frac{T-(2j-1)}{2j}.
+\]
+Because $p^2=0$ and $P_k(0)=C_k/(-4)^k$, we have
+\begin{equation}\label{avg}
+ a_k-b_k\in pR,\qquad a_k+b_k=2C_k/(-4)^k,\qquad
+ (-16)^k\binom nk\binom{n+k}k=C_k^2.
+\end{equation}
+The last identity follows by multiplying $P_k(p)$ and $P_k(-p)$. Thus $H(v,1)-J(-v,1)$ is a multiple of $p$.
+
+\begin{lemma}\label{quad}
+For $v=1-d^2$ we have
+\[
+ 2 H((1+d)^2,(1-d)^2)=4^n\bigl(J(-v,1)+H(v,1)\bigr).
+\]
+\end{lemma}
+\begin{proof}
+The middle coefficient of $((X+v)^2+4d^2X)^n$ equals the $H$ on the left by factoring the quadratic. Expanding gives
+\[
+ \sum_{k=0}^n\binom nk C_k v^k(4d^2)^{n-k}.
+\]
+Replace $2C_k$ by $(-4)^k(a_k+b_k)$ and divide by $4^n$. The resulting two sums are $H(-v,d^2)=J(-v,1)$ and $J(v,d^2)=H(v,1)$ by \eqref{mid}.
+\end{proof}
+
+\section{Conjugate evaluations}
+Take $R'=R[d]/(d^2-3d+4)$, with $d$ denoting the residue class of the indeterminate, and put $e=3-d$. Both satisfy the same quadratic. For either choice of root, written $d$ for now, let $t=(1-d)^2/4$ and $v=1-d^2$. Substitution of $d^2=3d-4$ gives
+\begin{align*}
+ dt&=-1,& (1+d)^2&=(1-d)^2v,\\
+ 16t^2&=v,& (-t^2)(1-t^2)&=(1+d)^4/256.
+\end{align*}
+For example $4t=d-3$ and $(1+d)^2=5d-3$. Write $A=H(v,1)$, $B=J(-v,1)$, $c=t^n$. Homogeneity and Lemma~\ref{quad} give $2cA=A+B$. Hence $B=(2c-1)A$ and $(c-1)A\in pR'$ by \eqref{avg}. It follows that
+\[
+ (c^2A)^2-B^2=(c^2+2c-1)\bigl((c-1)A\bigr)^2=0.
+\]
+As $d^2t^2=1$, we have $1-t^2=-t^2v$, whence $J(-t^2,1)=(-t^2)^n A$. Squaring and applying Lemma~\ref{square} and \eqref{avg} now gives
+\begin{equation}\label{ev}
+ \sum_{k=0}^{p-1}(1+d)^{4k}\frac{C_k^3}{(-4096)^k}
+ =J(-t^2,1)^2=J(-(1-d^2),1)^2.
+\end{equation}
+Here the terms with $n<k<p$ vanish by the last identity in \eqref{avg}. Since $d+e=3$ and $de=4$, we have $d^2+e^2=1$. The right side of \eqref{ev} is therefore unchanged when $d$ is replaced by $e$, by \eqref{ref}.
+
+\begin{proof}[Proof of Theorem~\ref{thm}]
+The elements $1+d$ and $1+e$ satisfy $Z^2-5Z+8=0$. Comparison of the first two values and the recurrence proves
+\[
+ (1+d)^j-(1+e)^j=(d-e)u_j.
+\]
+Subtract the two instances of \eqref{ev} to obtain $(2d-3)S_p=0$ in $R'$. The quotient by a monic quadratic is free over $R$ on $1,d$. The coefficient of $d$ gives $2S_p=0$, which proves the claim since $2$ is invertible. This argument also applies when $p=7$, where inverting $d-e$ would be invalid.
+\end{proof}
+
+\section*{Acknowledgements and verification}
+We thank Zhi-Wei Sun for the question, the Formal Conjectures authors for the statement, wiseguy325 and miraleung for prior formal work, and \texttt{@kamyururi} for the Goldbach submission (reported model \texttt{gpt-6.3-astra}). The archived declaration is \texttt{Conjectures.\allowbreak Oeis.\allowbreak A190969GoalMain}. The \href{https://www.goldbach.tech/api/v1/tasks/L-oeis-a190969-goal-main}{task record} and \href{https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/11709}{PR 11709} document its verification and merger on 16 December 2026 at 08:45 UTC. The collection records a separate Lean 4.36.0 check of this entry. AI assisted in drafting this exposition from the Lean sources. We claim neither priority nor a fresh full replay.
+
+\begin{thebibliography}{9}
+\bibitem{oeis} OEIS Foundation Inc., \href{https://oeis.org/A190969}{A190969}, comment of Z.-W. Sun, 13 March 2013.
+\bibitem{sun} Z.-W. Sun, \href{https://arxiv.org/abs/1211.1588}{arXiv:1211.1588}, conjectures on primes and quadratic forms.
+\bibitem{zh} Z.-H. Sun, \emph{Congruences concerning Legendre polynomials II}, \href{https://arxiv.org/abs/1012.3898}{arXiv:1012.3898}.
+\bibitem{fc} Formal Conjectures, \href{https://github.com/google-deepmind/formal-conjectures/pull/8760}{PR 8760} and \href{https://github.com/google-deepmind/formal-conjectures/pull/8868}{PR 8868}.
+\bibitem{lean} Goldbach, \href{https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/b9b1e0e3cf1339672678aec27c4b216f95c379b4/lean/Conjectures/Oeis/A190969GoalMain.lean}{A190969GoalMain, revision \texttt{b9b1e0e3cf13}}, 2026.
+\end{thebibliography}
+\end{document}

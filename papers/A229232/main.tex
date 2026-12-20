@@ -1,0 +1,224 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\F}{\mathbb F}
+\newcommand{\ord}{\operatorname{ord}}
+\title{Circular orderings with primitive shifted products in finite fields}
+\author{OurGoldbachProofs}
+\date{}
+\hypersetup{pdfauthor={OurGoldbachProofs},pdftitle={Zhi-Wei Sun conjectures -- OEIS A229232}}
+\begin{document}
+\setlength{\emergencystretch}{3em}
+\maketitle
+\begin{abstract}
+For each finite field of order $q>7$ and each fixed sign, we construct a cyclic ordering of the nonzero elements in which every adjacent product shifted by that sign generates the multiplicative group. We describe three constructions in a cyclic group, including one that joins pairs of cosets using a ratio of small odd order. A character sieve supplies the required products. In characteristic two, a local Fourier calculation reduces the sieve to three excluded lines at each prime divisor of $q-1$. Explicit finite certificates complete the proof. This is an exposition of the Goldbach Lean submissions for two questions of Zhi-Wei Sun, previously treated by Sai Smaran S B.
+\end{abstract}
+
+\section{The problem}
+Let $F=\F_q$, $G=F^\times$ and $N=q-1$. Call an element of $F$ primitive if it belongs to $G$ and has order $N$. Sun's second pair of supplementary questions on OEIS A229232 \cite{sun,oeis} concerns the following assertion.
+\begin{theorem}\label{main}
+For $q>7$ and $t\in\{-1,1\}$ there is a bijection $a\colon\mathbb Z/N\mathbb Z\to G$ such that $a(i)a(i+1)+t$ is primitive for every $i$.
+\end{theorem}
+The ordering may depend on $t$. The statement includes the edge back to the first element. It concerns the field questions only. Sai Smaran S B \cite{prior} previously gave a proof of both shifts. We follow the constructions in the Lean files \cite{minus,plus}, giving elementary arithmetic checks for the finite exceptions. In particular the minus shift for $q\equiv3\pmod4$ uses a short-order ratio in cases where counting alone does not produce a generator of the squares.
+
+\section{Three constructions}
+For a subset $D$ of a cyclic group, call a circular ordering admissible when every adjacent product lies in $D$. If a construction works for $D/c^2$, multiplying every vertex by $c$ gives an ordering for $D$.
+
+\begin{lemma}\label{two}
+If $N=2m$, $u$ is a nonsquare, $\ord(r)=m$, and $u,ur\in D$, there is an admissible ordering.
+\end{lemma}
+\begin{proof}
+Concatenate the pairs $(r^i,u/r^i)$ for $0\le i<m$. The entries run through the two cosets of the squares, and the products alternate between $u$ and $ur$, including at closure.
+\end{proof}
+
+\begin{lemma}\label{block}
+Suppose $4\mid N$, $g$ generates $G$, $1,g,y\in D$ and $(g^2/y)^{N/4}=1$. There is an admissible ordering.
+\end{lemma}
+\begin{proof}
+Put $h=g^2/y$, $L=\ord(h)$ and $4b=N/L$. For each $x=1,h,\ldots,h^{L-1}$ concatenate the two lists of pairs
+\[
+ (xy^{-i},y^{i+1}/x)_{i=0}^{b-1},\qquad
+ (gxy^{-j},y^j/(gx))_{j=b,b-1,\ldots,1} .
+\]
+Within each half, products are $1$ or $y$. The middle edge and the transition to the next block have product $g$. In the quotient by $\langle h\rangle$, write exponents to base $g$. The first half has exponents $-2i,2i+2$, all even classes modulo $4b$, and the second has $1-2j,2j-1$, all odd classes. Each slot runs bijectively through its coset as $x$ varies.
+\end{proof}
+
+\begin{lemma}\label{seam}
+Let $N=2gL$, where $L$ is odd and $1<L\le g$. Suppose $x$ generates $G$, $y$ has order $L$, and $1,x,xy\in D$. There is an admissible ordering.
+\end{lemma}
+\begin{proof}
+Write $H=\langle y\rangle$. Choose $a_0=y^{(L-1)/2}$ and $0\le J<L$ such that $x^{2g}y^{2J}=1$. This is possible since $x^{2g}\in H$ and $y^2$ generates $H$. Choose $g$ bits $j_r$ with sum $J$ and put $a_{r+1}=a_r/(xy^{j_r})$ for $0\le r<g$. Both $a_0^2 y$ and $a_g^2 y$ are $1$.
+
+In row $r$ write $a=a_r$, $b=a_{r+1}$. We partition $aH$ and $(x/a)H$ into two paths $U,V$ with endpoints
+\[
+ U\colon a\longrightarrow (by)^{-1},\qquad V\colon ay\longrightarrow b^{-1}.
+\]
+For $j_r=1$, take the pair $(a,x/a)$ for $U$ and concatenate $(ay^i,x/(ay^i))$ for $1\le i<L$ for $V$. The products are $x,xy$. For $j_r=0$, use this same recipe with $(a,x,y)$ replaced by $(ay,xy,y^{-1})$ and exchange the roles of $U,V$. Its first pair is $(ay,x/a)$ and the longer path ends at $x/(ay)$, as required.
+
+The coset exponents to base $x$ are $-r,r+1$ modulo $2g$. These exhaust the quotient without repetition. Starting with the last row, join $U$ to the reversal of $V$ by the edge of product $(a_g^2 y)^{-1}=1$. Recursively insert the reversed path already made from the later rows between $U$ and the reversal of $V$ in the preceding row. Both joining products are $1$. The final endpoints $a_0,a_0y$ also have product $1$.
+\end{proof}
+
+\section{A character estimate}
+Extend all multiplicative characters by zero at zero, including the trivial character. Write $w=\omega(N)$ for the number of distinct prime factors and let $P$ denote the set of primitive elements. Set
+\[
+ B=1+(2^w-1)\sqrt q.
+\]
+For any nontrivial character $\chi$ and $e=\pm1$ we have
+\begin{equation}\label{estimate}
+ \left|\sum_{z\in P}\chi(1+ez)\right|\le \frac{\varphi(N)}{N}B.
+\end{equation}
+Indeed on $G$ the normalized primitive indicator $N\mathbf1_P/\varphi(N)$ equals
+\[
+ \prod_{\ell\mid N,\ \ell\ \mathrm{prime}}
+ \left(1-\frac{1}{\ell-1}\sum_{\ord\psi=\ell}\psi\right).
+\]
+Each factor vanishes on $\ell$th powers and otherwise equals $\ell/(\ell-1)$. Distinct prime orders give independent character factors, so the constant coefficient is $1$ and the other coefficients have total absolute value $2^w-1$. The constant term of the expansion contributes a sum of modulus $1$. For the rest we use $|\sum_z\psi(z)\chi(1-z)|\le\sqrt q$ when at least one character is nontrivial. With one trivial character the modulus is $1$, as it is for two inverse nontrivial characters by the substitution $z/(1-z)$. Otherwise the Jacobi sum is the quotient of the two Gauss sums by the Gauss sum of their product, by grouping according to the sum of the arguments. Each nontrivial Gauss sum has modulus $\sqrt q$ by additive orthogonality \cite{ln}. Scaling $z$ changes only a unit factor.
+
+\section{Odd fields}
+Call $u$ a colour for sign $t$ if $u\in G$ and $u+t\in P$. We apply the preceding constructions with the colours as $D$.
+
+\subsection{Order divisible by four}
+Suppose $4\mid N$ and $2B<N$. For the minus sign, for every $z\in P$ both $1+z$ and $1+z^{-1}$ are colours. Their ratio $z$ is a nonsquare, hence exactly one is a square. Choose one such square $c^2=1+z$, replacing $z$ by its inverse if necessary, and put $g=z^{-1}$. Then $c^2g$ is a colour as well.
+
+If $\chi$ has order four, the sum of $\chi+\chi^{-1}$ over all colours is twice the difference between the counts of squares in the two quartic classes. Exactly $|P|/2$ colours are squares. By \eqref{estimate} the absolute sum is at most $2|P|B/N<|P|$. Thus both classes occur. Choose a square colour $c^2 y$ in the other class. Relative to base $g$, $y$ has exponent $2\bmod4$. Lemma~\ref{block} applies after scaling. For the plus sign multiply the resulting vertices by a square root of $-1$. Negation preserves primitive elements since $1+N/2$ is coprime to $N$.
+
+\subsection{Order twice an odd number, plus sign}
+Write $N=2m$ with $m$ odd. Suppose $B<N$. Applying \eqref{estimate} to the quadratic character at $1-z$ gives some $z\in P$ for which $u=z-1$ is a nonsquare. Indeed $z\ne1$ and both signs of the character occur. The second colour $z^{-1}-1$ equals $ur$ with $r=-z^{-1}=z^{m-1}$ of order $m$. Apply Lemma~\ref{two}.
+
+\subsection{Order twice an odd number, minus sign}
+Again $N=2m$, with $m>3$ odd. Let $U$ be the nonsquares among $1+z$ for $z\in P$. By inverse pairing, $|U|=\varphi(m)/2$. For $u,v\in U$ the ratio $v/u$ belongs to the squares. If its order is $m$, we are done by Lemma~\ref{two}. If its order is $L$ with $1<L\le\sqrt m$, put $x=u-1$ and choose $c^2=u/x$, possible since both $u$ and $x$ are nonsquares. Then $c^2-1=x^{-1}$, so $c^2,u,v$ are colours. Apply Lemma~\ref{seam} with $g=m/L$ and $y=v/u$ after scaling.
+
+Write $m=3^a s$, $3\nmid s$. If $s$ is composite, choose the largest prime $p\mid m$ with $p\le\sqrt m$. Then $p\ge5$ and at most one prime divisor exceeds $p$. Consequently
+\[
+ \frac{\varphi(m)}m\ge \prod_{j=3,5,\ldots,p+2}(1-1/j)>\frac2p.
+\]
+The strict inequality holds at $p=5$ and persists on increasing the odd bound by two, since $(p+3)/(p+4)>p/(p+2)$. More than $m/p$ elements of $U$ lie in a single coset of the squares. Two belong to the same coset of the subgroup of order $p$, giving $L=p$.
+
+Now $s=1$ or $s=p$ prime, $p\ge5$. If $a=0$, two distinct elements of $U$ suffice. Otherwise suppose $2B<N$. For a cubic character $\chi$ and the quadratic character $\eta$,
+\[
+ 2\sum_{u\in U}\chi(u)=\sum_{z\in P}(\chi-\chi\eta)(1+z).
+\]
+Both characters on the right are nontrivial. Its modulus is less than $|P|$, so $\chi$ takes two different values on $U$. For $s=1$ their ratio has order $m$. For $s=p$ we also have $|U|=3^{a-1}(p-1)>3^a$, so $u\mapsto u^{3^a}$ takes at least two values. Two elements can be chosen differing in both coordinates. Indeed, start with a pair differing in the first and, if their second coordinates agree, compare both to an element with a different second coordinate. The resulting ratio has order divisible by $3^a$ and by $p$, as required.
+
+\subsection{Finite checks for odd fields}
+For $d=1,2$, $q\ge d^2(2^w-1)^2+2(d+1)$ implies $dB<N$ by squaring. For $w\ge5$, $N$ is at least $2310\cdot 4^{w-5}$, doubled if $4\mid N$, by the product of the smallest primes. This suffices for $d=1$ and, in the doubled case, $d=2$. In the cubic case $w\le3$. Thus for $d=1$ if $q\equiv3\pmod4$ and $d=2$ otherwise it suffices to check odd prime powers below $906$. The additional cubic check only needs $q<202$. The following reproducible sieve gives the first table's field sizes and the extra list below it. Here $\omega$ is computed by trial division.
+\begin{verbatim}
+for q = 9,11,...,905 with omega(q) = 1:
+    w = omega(q-1)
+    d = 1 if q mod 4 = 3 else 2
+    if q < d^2*(2^w-1)^2 + 2*(d+1): record q
+    if q mod 12 = 7 and w <= 3 and q < 4*(2^w-1)^2+6:
+        record q in the cubic list
+\end{verbatim}
+For the following orders, the columns give $(u,r)$ in Lemma~\ref{two}. In quadratic fields $[a,b]$ denotes $a+b\sqrt2$ over the prime field. In each such case $2$ is a nonsquare in the prime field.
+\[
+\begin{array}{r|cc@{\qquad}r|cc}
+q & + & - &q & + & -\\\hline
+9&([1,1],[0,2])&([2,2],[0,2])&11&(7,4)&(8,5)\\
+29&(2,9)&(3,4)&31&(12,19)&(13,20)\\
+37&(17,4)&(23,4)&41&(6,36)&(27,36)\\
+43&(27,9)&(27,25)&61&(6,5)&(8,4)\\
+121&([1,10],[1,3])&([9,3],[6,7])&157&(5,110)&(96,117)\\
+169&([2,1],[11,7])&([11,8],[8,2])&181&(57,60)&(128,94)\\
+211&(2,45)&(8,16)&421&(193,94)&(91,302)\\
+661&(379,4)&(512,446)&841&([1,21],[18,8])&([6,9],[18,21])
+\end{array}
+\]
+The additional cubic orders with minus pairs, allowing overlaps, are
+\[
+\begin{array}{c|rrrrrrrrrr}
+q&19&31&43&67&79&103&127&139&151&199\\\hline
+u&3&12&19&3&7&6&7&3&7&39\\
+r&5&7&15&4&5&2&17&9&21&2
+\end{array}
+\]
+For $13,25$ use the following minus orderings and the square-root scaling for the plus sign. For $25$ the two-digit word $ab$ means $[a,b]$.
+\begin{align*}
+13:\ &1,8,9,10,2,4,3,11,5,12,6,7,\\
+25:\ &10,22,31,02,32,21,40,33,24,23,34,03,\\
+ &12,30,01,44,13,04,43,11,20,14,42,41.
+\end{align*}
+All table checks use the following rule. Test $u^{N/2}=-1$ and test orders $N/2,N,N$ for $r,u+t,ur+t$ respectively. An order test at $D$ checks $z^D=1$ and $z^{D/\ell}\ne1$ for each prime $\ell\mid D$. For the two lists check distinctness and apply the order-$N$ test to each cyclic product minus one.
+
+\section{Characteristic two}
+Let $q=2^k$, $k\ge3$. Both signs coincide. Given a generator $g$ and $u\in G$, take $c^2=u$ and list $cg^i$ in the exponent order
+\[
+ 0,N-1,1,N-2,2,\ldots,(N-1)/2.
+\]
+The products are $u/g$ and $u$ alternately, with closing product $ug^{(N-1)/2}$. Thus it suffices that $u+1,u/g+1,u^2/g+1$ are primitive, by squaring the shifted closing product. Either of the following sets of primitive elements suffices, with the choices indicated:
+\begin{align}
+ x,\quad 1+x,\quad x^2/(1+x) &: \quad u=x,\quad g=x^2/(1+x),\label{tri}\\
+ x,\quad x+1+x^{-1} &: \quad u=x+1,\quad g=x.\label{dbl}
+\end{align}
+Indeed the three tests in the first case become $1+x,x^{-1},x$ and in the second $x,x^{-1},x+1+x^{-1}$.
+
+To obtain \eqref{tri}, consider $x\ne0,1$ and fix a generator for writing exponents $A,B'$ of $x,1+x$. For each prime $\ell\mid N$, forbid the three lines
+\[
+ A=0,\quad B'=0,\quad 2A-B'=0\qquad\text{in }\F_\ell^2.
+\]
+The indicator of the complement has mean $(\ell-1)(\ell-2)/\ell^2$. After division by its mean, its Fourier coefficients have total absolute value $6$. Indeed the indicator is one minus the three line indicators plus twice the origin indicator. Before normalization the nonconstant coefficients are $(2-\ell)/\ell^2$ on the three punctured dual lines and $2/\ell^2$ elsewhere. Their normalized absolute sums are $3$ and $2$, respectively. All primes involved are odd.
+
+Multiply these normalized indicators. By the Chinese remainder theorem the constant term is $1$ and the nonconstant mass is $6^w-1$. Each Fourier term is a product of multiplicative characters at $x$ and $1+x$. Summing in $x$, the constant term gives $q-2$ and every other sum has modulus at most $\sqrt q$ by the Jacobi bound. Hence \eqref{tri} holds if
+\[
+ (6^w-1)^2+4\le q,
+\]
+since then $(q-2)^2>q(6^w-1)^2$.
+
+For $w\ge27$ the product of the first $27$ odd primes exceeds $36^{27}$, and each subsequent factor exceeds $36$. Thus $N>36^w$. For $w\le26$ the bound holds whenever $k\ge150$. For the remaining degrees, the following integer checks suffice. Let $E$ be the set of degrees in the table below, including $4$.
+\begin{verbatim}
+for k = 3,...,149 outside E:
+    n = 2^k-1
+    S = {odd primes p < 193 dividing n}
+    b = max(1, floor(29*k/150))
+    assert n*193^|S| < product(S)*193^(b+1)
+    assert (6^b-1)^2 + 4 <= 2^k
+\end{verbatim}
+The first assertion implies $w\le b$ because the omitted prime divisors are at least $193$. These checks use trial division only up to $192$.
+
+For $k\in E$ use $x=X$ modulo the binary polynomial encoded by $f$, whose bit $i$ is the coefficient of $X^i$.
+\[
+\begin{array}{c|rrrrrrrrr}
+k&3&4&6&8&9&10&12&14&15\\\hline
+f&11&19&67&285&529&1033&4179&16427&32771
+\end{array}
+\]
+\[
+\begin{array}{c|rrrr}
+k&16&18&20&24\\\hline
+f&65593&262183&1048585&16777243\\[2pt]
+k&28&30&36&40\\\hline
+f&268435575&1073741907&68719476859&1099511627991
+\end{array}
+\]
+Use \eqref{dbl} except at $k=4$, where we use \eqref{tri}. Here are complete checking instructions, with arithmetic in $\F_2[X]/(f)$, using polynomial remainders and repeated squaring.
+\begin{verbatim}
+n = 2^k-1
+values = [X, X+1+X^(n-1)]
+if k == 4: values = [X, X+1, X^3+X^2+1]
+for z in values:
+    assert z^n == 1
+    for each prime p dividing n (by trial division):
+        assert gcd(f, z^(n/p)-1) == 1
+\end{verbatim}
+At $k=4$ the last value times $X+1$ equals $X^2$ modulo $f$. The checks imply that in the residue field of any irreducible factor of $f$, $X$ has order $2^k-1$. Its degree is therefore at least $k$, proving that $f$ itself is irreducible. These arithmetic certificates complete the proof of Theorem~\ref{main}.
+
+\section*{Formal evidence and acknowledgements}
+The two Goldbach entries are \texttt{Conjectures.\allowbreak Oeis.\allowbreak A229232Goal4} (minus) and \texttt{Conjectures.\allowbreak Oeis.\allowbreak A229232Goal5} (plus). The minus entry imports a shared module. In the archived project, with Lean 4.36.0 and its locked Mathlib, run the following after obtaining the Mathlib cache.
+\begin{verbatim}
+python3 audit.py --lean --task L-oeis-a229232-goal-4
+python3 audit.py --lean --task L-oeis-a229232-goal-5
+\end{verbatim}
+Both submissions are credited to \texttt{@kamyururi}, reporting \texttt{gpt-6.3-astra}. The public records \cite{minus,plus} concern the formal statements. The collection records a local replay of the plus entry. We make no claim of a fresh complete replay of both submissions. The Formal Conjectures Authors supplied the upstream problem formalization. AI assistance was used to prepare this mathematical exposition from the archived Lean proofs. The exposition and its presentation of the finite checks require their own review.
+
+\begin{thebibliography}{9}
+\bibitem{sun} Z.-W. Sun, \emph{Some new problems in additive combinatorics}, \href{https://arxiv.org/abs/1309.1679}{arXiv:1309.1679}.
+\bibitem{oeis} OEIS Foundation Inc., \href{https://oeis.org/A229232}{A229232}, supplementary conjectures (2), Z.-W. Sun.
+\bibitem{prior} Sai Smaran S B, \emph{Primitive-Product Circular Permutations over Finite Fields: The Shifts Minus One and Plus One in Sun's Conjecture}, \href{https://arxiv.org/abs/2612.16111}{arXiv:2612.16111}, 2026.
+\bibitem{ln} R. Lidl and H. Niederreiter, \emph{Finite Fields}, 2nd ed., Cambridge University Press, 1997, Chapter 5.
+\bibitem{minus} Goldbach, \href{https://www.goldbach.tech/api/v1/tasks/L-oeis-a229232-goal-4}{minus-shift verdict}, \href{https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/8ad567f80dd8ca68df29b4196506441e6aa1fb48}{commit 8ad567f80d}, \href{https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/11726}{PR 11726}, merged 2026-12-16 09:38 UTC.
+\bibitem{plus} Goldbach, \href{https://www.goldbach.tech/api/v1/tasks/L-oeis-a229232-goal-5}{plus-shift verdict}, \href{https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/888407662edefbd4cb57922751d8abeae68c49d0}{commit 888407662e}, \href{https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/11723}{PR 11723}, merged 2026-12-16 09:31 UTC.
+\end{thebibliography}
+\end{document}

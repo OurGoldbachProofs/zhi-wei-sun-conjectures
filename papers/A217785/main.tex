@@ -1,0 +1,202 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathbb F}
+\newcommand{\disc}{\operatorname{disc}}
+\newcommand{\Res}{\operatorname{Res}}
+\title{Irreducibility of the derivative of a geometric sum over the rationals and modulo primes}
+\author{OurGoldbachProofs}
+\date{}
+\hypersetup{pdfauthor={OurGoldbachProofs},pdftitle={Zhi-Wei Sun conjectures -- OEIS A217785}}
+\begin{document}
+\setlength{\emergencystretch}{4em}
+\maketitle
+\begin{abstract}
+For $n\ge1$ let $s_n=1+2X+\cdots+(n+1)X^n$. We give a resultant proof of rational irreducibility, comparing local Newton polygons with a centered Vandermonde determinant. We then explain the dichotomy for reductions of $s_n$. There are infinitely many primes of irreducible reduction unless $n=8k(k+1)$ with $k\ge1$, when no such prime exists. The proof of the dichotomy uses explicitly identified permutation-group and local-field results from the accompanying formal development. We treat all primes of bad reduction directly, including those where the degree falls.
+\end{abstract}
+
+\section{Statements and sources}
+The polynomial $s_n$ is the derivative of $1+X+\cdots+X^{n+1}$. Zhi-Wei Sun recorded two polynomial questions alongside the prime-value questions in OEIS A217785 \cite{sun}. We study only the polynomial questions. We use irreducibility in the polynomial ring over the indicated field, so a nonzero constant is a unit and fails the irreducibility test.
+\begin{theorem}\label{rational}
+The polynomial $s_n$ is irreducible in $\Q[X]$ for every $n\ge1$.
+\end{theorem}
+\begin{theorem}\label{modular}
+For $n\ge1$, write $I_n=\{p\text{ prime}: \overline{s_n}\text{ is irreducible in }\F_p[X]\}$. Then
+\[
+ I_n=\varnothing\quad\Longleftrightarrow\quad n=8k(k+1)\text{ for an integer } k\ge1.
+\]
+In all other cases $I_n$ is infinite.
+\end{theorem}
+The rational argument follows the development in \cite{goal3}, which credits TheSil \cite{sil}. The second submission \cite{goal4} adapts Lee Pavelich's formal work. Its auxiliary theorems are cited below by declaration and source part. We use them as proved inputs, so the modular argument is a computer-assisted proof. We do not reproduce every local Galois calculation in prose. The exceptional direction also has an earlier formal account linked in \cite{palomar}.
+
+\section{An integral obstruction to factorization}
+Put $M=n+1$, $D=M(M+1)$ and let $F=X^ns_n(1/X)$. Then
+\begin{equation}\label{trinom}
+ (X-1)^2 F(X)=X^{M+1}-(M+1)X+M,\qquad F(1)=D/2.
+\end{equation}
+In particular at every root $z$ of $F$ we have
+\begin{equation}\label{deriv}
+ z(z-1)F'(z)=D.
+\end{equation}
+All roots are simple. Suppose there are monic positive-degree polynomials $G,H\in\Z[X]$ with $F=GH$. This is the only possibility to exclude by Gauss's lemma and reversal. Let
+\[
+ d=\deg G,\quad A=|G(0)|,\quad A'=|H(0)|,\quad R=|\Res(G,H)|,
+ \qquad J=G'(0)-G(0)[X^{d-1}]G.
+\]
+Thus $AA'=M$, and the coefficient of $X$ in $F$ gives
+\[
+ G'(0)H(0)+G(0)H'(0)=M-1.
+\]
+It follows that $A$ is coprime to both $A'$ and $J$. Multiplication of \eqref{deriv} over the roots of $G$ gives
+\begin{equation}\label{product}
+ A|G(1)|\,|\disc G|R=D^d.
+\end{equation}
+In particular every prime divisor of $R$ divides $D$.
+
+\begin{lemma}\label{shells}
+For a prime $p\mid D$ put $r=v_p(D)$ and $h=\lfloor r/2\rfloor$. Then
+\begin{equation}\label{fee}
+ v_p(R)\le \sum_{i=0}^{h-1}\left(\left\lfloor\frac{M+1}{p^{2i+1}}\right\rfloor-2\right).
+\end{equation}
+If $p\mid A'(M+1)$ then $p\mid J$.
+\end{lemma}
+\begin{proof}
+Work over an algebraic closure of $\Q_p$ with $v(p)=1$. Write whichever of $M,M+1$ is divisible by $p$ as $p^r m$, $p\nmid m$. Modulo $p$ the right side of \eqref{trinom} equals $(X^m-1)^{p^r}$, multiplied by $X$ when $p\mid M$. Thus the unit roots fall into classes centered at the $m$th roots of unity $\zeta$, and there is at most one remaining root, reducing to zero. The centers lie in an unramified extension. Set $\delta=2$ at $\zeta=1$ and $\delta=0$ otherwise.
+
+The positive valuations of $z-\zeta$ for roots of $F$ in this class are $1/w_j$ repeated $w_j$ times, for the nonzero widths
+\[
+ w_1=p-\delta,\qquad w_j=p^{j-1}(p-1)\quad(2\le j\le r).
+\]
+Indeed, expand the right side of \eqref{trinom} at $\zeta$. At a center different from $1$ the constant term has valuation $r$ and the linear term has valuation at least $r$. At $1$ the expansion starts with the quadratic term of valuation $r-v_p(2)$. The coefficients in degrees $i\ge2$ have valuations $v_p\binom{M+1}{i}$. For $p^j\le i<p^{j+1}$ with $j<r$ there are at least $r-j$ borrows in subtracting $i$ from $M+1$ in base $p$, since the low $r$ digits of $M+1$ represent $0$ or $1$. At $i=p^j$, $1\le j\le r$, there are exactly $r-j$. This proves the asserted lower polygon by the Newton polygon theorem, after removing the double zero at $1$ there. For $p=2$ the initial width at $1$ is zero.
+
+Since each factor has integral valuation coefficients over the unramified field, the number of its roots of valuation $1/w$ about a center is a multiple of $w$. Consequently each width belongs wholly to one factor. The only repeated positive width occurs for $p=2$, $\delta=0$, $w_1=w_2=2$. In this case we may still assign one width at a time. If the two widths split between the factors, the cross distances within these widths have valuation exactly $1/2$. To see this, take a root $z$ in the first pair. The quadratic cutting out this pair in the translated coordinate has coefficients over the unramified field, by Galois invariance. Its linear coefficient has positive integral valuation (or vanishes), so its derivative at $z-\zeta$ has valuation at least $1$. The two roots in the other pair contribute at least $1$ together to $v(F'(z))$. The remaining $r-2$ widths contribute $r-2$. By \eqref{deriv} the total is $r$, proving equality. In every other cross pair the distance valuation is the smaller of the two valuations, or zero for different centers.
+
+The contribution of two widths $i<j$ assigned to different factors is therefore $w_i$. For completeness let $C_0=C_1=0$ and $C_j=p^{j-1}-\delta+C_{j-2}$ for $j\ge2$. The total cross contribution among the first $j$ widths is at most $C_j$, and also at most $C_{j-1}$ plus the total width on either prescribed side. These assertions follow together by induction. Adding the last width on one side increases the sum by the preceding opposite width total. The earlier bound with the preceding same-side total thus gives $C_{j-2}+p^{j-1}-\delta$. The increase is bounded by either final side total since $w_j\ge p^{j-1}-\delta$. This proves both bounds, starting with one width. Summing $C_r$ over the $m$ centers yields $m\sum_{i<h}p^{r-1-2i}-2h$, which implies \eqref{fee}.
+
+Finally $J/G(0)=\sum_{G(z)=0}(z-z^{-1})$. If $p\mid A'(M+1)$ then $p\nmid A$ and all these roots are units. At each center other than $1$ the number belonging to $G$ is divisible by $p$, by the widths. The contribution at $1$ reduces to zero term by term. Reduction of the trace therefore gives $p\mid J$.
+\end{proof}
+
+\section{The archimedean estimate}
+Every complex root $z$ of $F$ has $|z|>1$. Otherwise \eqref{trinom} gives $1+z+\cdots+z^M=M+1$, forcing $z=1$. Put
+\[
+ L=\log(2M+1),\quad t=\log M,\quad u=\log A,\quad \tau=L/M.
+\]
+The equation $z^M=M+1-M/z$ gives $0<\log|z|<\tau$. In particular $A,A'\ge2$, so coprimality gives $M\ge6$ and $J\ne0$. Since $J$ is real, taking real parts in the trace identity shows
+\[
+ |J|\le A\sum_{G(z)=0}(|z|-|z|^{-1})\le A(e^\tau+e^{-\tau})u.
+\]
+Here we integrated $e^v+e^{-v}$ from $0$ to each $\log|z|$. As $\log(2M+1)/M$ decreases, the parenthesis is less than $8/3$ for $M\ge6$ and less than $2.1$ for $M\ge1000$. Take primes dividing $A'$ and $M+1$ respectively. They are distinct, coprime to $A$ and both divide $J$ by Lemma~\ref{shells}. If $A=2,3,4$ their product is at least $15,10,15$ respectively, contradicting $|J|<(8/3)A\log A$. Thus $A,A'\ge5$ and $M\ge30$.
+
+Interchange factors so $d\le\deg H$. We have $u<d\tau<L/2$. For the Vandermonde matrix with rows $(z^j)_{0\le j<d}$, multiply column $j$ by $\exp(-(j-(d-1)/2)\tau/2)$. The determinant is unchanged. On dividing the squared norm of each row by $|z|^{d-1}$ one obtains
+\[
+ \sum_{j=0}^{d-1}e^{(2\log|z|-\tau)(j-(d-1)/2)}
+ \le\frac{\sinh(d\tau/2)}{\sinh(\tau/2)}\le e^{d\tau/2}/\tau,
+\]
+by pairing symmetric indices. Hadamard's inequality gives
+$|\disc G|\le A^{d-1}(e^{d\tau/2}/\tau)^d$. Combine this with \eqref{product} and $|G(1)|\le D/2$ to get, with $x=d/M$,
+\begin{equation}\label{end}
+ C:=\frac{\log R+\log(D/2)}M\ge x(t-u+\log L-xL/2)
+ \ge E(u):=\frac uL(t+\log L-3u/2).
+\end{equation}
+For the last inequality subtract the right side. The difference is $(x-u/L)(t+\log L-(3u+xL)/2)\ge0$, using $L\le t+\log L$ for $M\ge30$.
+
+\subsection{Closing the inequalities}
+For $30\le M<1000$ the following small certificate suffices. All logarithms can be evaluated by rational intervals. Write $z=2^a y$, $1\le y<2$, and evaluate $\log y$ and $\log2$ by $2\sum_{j=0}^{19}v^{2j+1}/(2j+1)$, $v=(y-1)/(y+1)$, with upper error $2v^{41}/(41(1-v^2))$. For $\log L$ use monotonicity on the two endpoints. The following loop uses only trial division and these operations, with the minimum taken over the endpoints by concavity.
+\begin{verbatim}
+for M = 30,...,999:
+    D = M*(M+1); L = log(2*M+1); t = log(M); B = 0
+    for each prime p dividing D:
+        h = floor(valuation(D,p)/2)
+        for i = 0,...,h-1:
+            B += (floor((M+1)/p^(2*i+1))-2)*log(p)
+    E(v) = v*(t+log(L)-3*v/2)/L
+    assert min(E(8/5),E(L/2)) > (B+log(D/2))/M + 8/100
+\end{verbatim}
+The strict margin excludes \eqref{end} by Lemma~\ref{shells} and $u>1.6$.
+
+For $M\ge1000$ write $W_p=\sum_{i<h}p^{-2i-1}$, $h=\lfloor v_p(D)/2\rfloor$. By \eqref{fee}, $\log R\le(M+1)\sum_{p\mid D}W_p\log p$. The following bounds hold, where $b_+=\max(b,0)$:
+\begin{align*}
+ W_p&\le v_p(D)/16+(1/p-1/8)_+,\\
+ W_p&\le (v_p(A)/2+v_p(J))/10+(p/(p^2-1)-1/10)_+.
+\end{align*}
+For the first, each term after the first is at most $1/8$. For the second, if $h>0$ then either $p^2\mid A$ or $p\mid J$ by Lemma~\ref{shells}, and the full geometric sum is $p/(p^2-1)$. Summing the positive parts times $\log p$ over $2,3,5,7$ gives upper bounds $0.65$ and $0.96$, respectively, and all other positive parts vanish. Since $\log |J|<u+\log(2.1u)\le1.5u+0.45$ by the tangent bound for $\log u$ at $2$, we get
+\[
+ C\le\min(t/8+0.67,\ u/5+1.03).
+\]
+Indeed $\log(M+1)\le t+0.001$, $t/M\le0.007$ and $u\le t$ absorb the terms from $1/M$ and $\log(D/2)/M$.
+
+On $[1.6,L/2]$ the concave quadratic $E$ exceeds this minimum. At $1.6$ compare to $1.6/5+1.03$, and at $L/2$ compare to $t/8+0.67$, using $t\ge6.9$, $L\le t+0.7$, $\log L\ge2$. The only possible interior breakpoint is $v=5t/8-1.8$. If $v\le L/2$ then $t\le18$ and
+\[
+ v(t+2-3v/2)>(t/8+0.67)(t+0.7).
+\]
+The difference is a concave quadratic positive at $6.9$ and $18$. Concavity on each of the two intervals now proves the claim. This contradicts \eqref{end} and completes Theorem~\ref{rational}.
+
+\section{The exceptional degrees and bad primes}
+From \eqref{deriv}, multiplication over all roots gives, for $n\ge2$,
+\[
+ \disc s_n=\disc F=(-1)^{n(n-1)/2}2M^{n-2}(M+1)^{n-1}.
+\]
+Reversal preserves the discriminant by the product-of-differences formula. For even $n$ its square class is $(-1)^{n/2}2(n+2)$. It is a rational square exactly when $n+2=2u_0^2$ with $u_0$ odd, equivalently $n=8k(k+1)$ with $k\ge1$. In fact the positive sign requires $4\mid n$, and then $u_0=2k+1$.
+
+Suppose $n$ has this form, so $n\ge16$. At $p\nmid D$, Frobenius on the reduced roots has even sign, because the nonzero discriminant is a square in the odd residue field. An irreducible polynomial of this even degree would give an odd $n$-cycle. For the remaining primes it is useful to return to the original polynomial:
+\[
+ (1-X)^2 s_n=1-(M+1)X^M+MX^{M+1}.
+\]
+If $p\mid M$, reduction has degree $n-1$ since its coefficient of $X^{n-1}$ is $M-1$. Its numerator is $1-X^M$. If $p\mid M+1$, reduction retains degree $n$ and the numerator is $1-X^{M+1}$. In either case let $e$ be the divisible exponent and write $e=p^r b$, $p\nmid b$. The numerator factors as $(1-X^b)^{p^r}$. After division by $(1-X)^2$, if $b>1$ a nonconstant factor survives with multiplicity at least two. If $b=1$, the result is a power of $1-X$ of degree at least $15$. This covers $p=2$ as well and proves $I_n=\varnothing$.
+
+\section{Producing full cycles in the remaining degrees}
+Let $G_n$ act on the $n$ roots of $s_n$ in its splitting field over $\Q$. It is transitive by Theorem~\ref{rational}. An $n$-cycle in $G_n$ gives infinitely many primes of irreducible reduction by Chebotarev and the Frobenius factorization rule, omitting primes dividing $D$. The formal version is \texttt{SunFamilies.many} in Part001 of \cite{goal4}. For even nonexceptional $n$ the discriminant calculation shows $G_n$ contains an odd permutation. In particular $A_n\subseteq G_n$ suffices, since then $G_n=S_n$. For odd $n$ the alternating group itself contains the required cycle.
+
+We specify the auxiliary formal results we use from \cite{goal4}. The names below refer to the source files \texttt{A217785Goal4/Part000.lean} through \texttt{Part009.lean}. Their \texttt{Cycle} predicate means that one automorphism acts transitively by its powers. Their \texttt{Primitive} predicate concerns the permutation action on the roots. These predicates are invariant under passing to the reciprocal roots.
+
+\begin{lemma}[Local permutation inputs]\label{inputs}
+For the irreducible polynomial above, the following hold.
+\begin{enumerate}
+\item If $n$ is odd there is an $n$-cycle. If $n+2$ is composite the action is primitive.
+\item For each prime $p>3$ dividing $M(M+1)$ there is a single $(p-2)$-cycle fixing all other roots.
+\item If $n\equiv2\pmod8$ the action is symmetric. For $n+2=18\cdot3^j$, $j\ge1$, $M$ prime and $n$ nonexceptional, there is an $n$-cycle.
+\item Suppose $M$ is prime and $n+2=2^a3^b$. If $b=0$ and $a\ge5$ is prime, some nonidentity permutation has support of size $s$ with $4s\le n+2$. If $b>0$, $a\ge3$ and $\gcd(a,b)=1$, the strict bound $4s<n+2$ holds.
+\end{enumerate}
+\end{lemma}
+\begin{proof}[Formal sources for the lemma]
+The first two assertions of item 1 are \texttt{SunFull.odd\_cycle} and \texttt{SunFull.all\_primitive} in Part006. Item 2 is \texttt{SunNewton.neighbor\_cycle} in Part002. The first width at the center $1$ in Lemma~\ref{shells} is $p-2$, coprime to the remaining widths $p$ and $p^i(p-1)$. The formal local inertia argument isolates the action there. Item 3 uses \texttt{SunQuart.symmetric} and \texttt{SunPair.cycle} in Part007. The former uses a transposition when $v_2(n+2)=2$. In the latter the roots are paired by their residues at a prime above $2$.
+
+For item 4 the statements of \texttt{SunLinear.Pure} and \texttt{SunLinear.Mixed} are in Part007, lines 913--928. Their primitivity hypotheses follow from item 1. The proofs are \texttt{SunSpiral.pure} in Part008 and \texttt{SunPairs.mixed} in Part009. In the mixed case the construction passes to a splitting field also containing $2^a$th roots of unity and descends a permutation moving at most $2^{a-1}$ roots. Thus $4s\le 2^{a+1}<2^a3^b$. These citations use the intermediate results with their stated hypotheses, independently of the final classification declaration.
+\end{proof}
+
+\begin{proof}[Completion of Theorem~\ref{modular}]
+Assume $n$ nonexceptional. The first item disposes of odd degrees. For even $n$, $M+1$ is composite. If $p>3$ divides either neighbour as a proper divisor then $2p\le n+2$. The cycle in item 2 therefore fixes at least $n-p+2\ge p\ge5$ points. By the primitive cycle theorem of Jones \cite{jones}, a primitive group containing such a cycle contains $A_n$. This application can also be made through \texttt{SunEarlier.finish} as in Part006.
+
+Suppose $M$ is composite and neither neighbour has such a divisor. Then $M=3^j$ with $j\ge2$ and $M+1$ is a power of two, impossible since $3^j+1$ is $2$ or $4$ modulo $8$ and exceeds $4$. Thus the remaining case has $M$ prime and $M+1=2^a3^b$ with $a\ge1$. When $a=1$, $b=1$ gives $n=4$ (the full cycle is \texttt{SunFrob.four} in Part005), $b=2$ gives the excluded $n=16$, and $b\ge3$ is item 3. The case $b=0$ here would give $n=0$. When $a=2$, $n\equiv2\pmod8$ and item 3 applies.
+
+Let $a\ge3$. If $b=0$, primality of $2^a-1$ forces $a$ prime, and $a=3$ gives the separate full-cycle certificate for degree six in Part003 (\texttt{theorem six}). If $b>0$, a common divisor $d>1$ of $a,b$ would make $M$ a difference $u^d-1$ with $u>2$, hence composite. Item 4 now supplies $s$. For clarity the last permutation criterion we use is \texttt{SunLinear.cycle} in Part007, lines 875--905. For $n\ge22$, $8\mid n+2$, $M$ prime and the primitive action at hand it requires a nonidentity element with
+\[
+ 4s\le n+2,\qquad 3\mid s\ \Longrightarrow\ 4s+2\le n.
+\]
+It uses the $(n-1)$-cycle of item 2 and support reduction (\texttt{SunLinear.sharp} for $n\ge30$, \texttt{SunPair.small} otherwise). Here the least remaining pure and mixed degrees are at least $30$ and $22$, respectively. In the mixed case strictness gives $4s\le n-2$ by divisibility by four. In the pure case equality $4s=n+2$ precludes $3\mid s$, and strictness again suffices. The criterion produces the required full cycle. This exhausts all possibilities.
+\end{proof}
+
+\section*{Verification and acknowledgements}
+The rational proof is credited to \texttt{@kamyururi} (reported model \texttt{gpt-6.3-astra}). The modular submission is credited to \texttt{@dango1997} (model unreported) and explicitly adapts Lee Pavelich's work at revision \texttt{e18c3b364283}. We acknowledge TheSil and the Formal Conjectures Authors. AI assistance was used to prepare this exposition from the archived Lean proofs. The records below concern the formal declarations. The manuscript has not undergone an independent full replay. In the collection \cite{archive}, with Lean 4.36.0 and the locked Mathlib dependencies, the audit commands are
+\begin{verbatim}
+python3 audit.py --lean --task L-oeis-a217785-goal-3
+python3 audit.py --lean --task L-oeis-a217785-goal-4
+\end{verbatim}
+The two entries in \texttt{Conjectures.Oeis} are \texttt{A217785Goal3} and \texttt{A217785Goal4}. The strengthened infinitude conclusion is also recorded as \texttt{SunSolved.infinite\_iff} in Part009.
+
+\begin{thebibliography}{9}
+\bibitem{sun} Z.-W. Sun, \href{https://oeis.org/A217785}{OEIS A217785}, comments on the polynomials $s_n$, 2013.
+\bibitem{sil} TheSil, \href{https://math.stackexchange.com/questions/3218248/}{Math Stack Exchange question 3218248 and answers}, with \href{https://github.com/TheSil/mse_3218248}{companion exposition}.
+\bibitem{jones} G. A. Jones, Primitive permutation groups containing a cycle, \emph{Bull. Aust. Math. Soc.} \textbf{89} (2014), 159--165.
+\bibitem{palomar} The Formal Conjectures Authors, \href{https://github.com/google-deepmind/formal-conjectures/commit/2f8f224d2472af8efa60fe6d02836df7560a0c5e}{record of the exceptional direction}, Palomar 2026-12-04-000016.
+\bibitem{goal3} Goldbach, \href{https://www.goldbach.tech/api/v1/tasks/L-oeis-a217785-goal-3}{rational irreducibility verdict}, \href{https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/cd0cb68cc95b1a31c0b826f044cbb67e4962ea61}{commit cd0cb68cc9}, \href{https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/11746}{PR 11746}, merged 2026-12-16 10:51 UTC.
+\bibitem{goal4} Goldbach, \href{https://www.goldbach.tech/api/v1/tasks/L-oeis-a217785-goal-4}{modular classification verdict}, \href{https://github.com/CGandGameEngineLearner/goldbach-proofs/tree/61f18b50350d7ae9dbf5c1bf0cca51ba0d013908/lean/Conjectures/Oeis/A217785Goal4}{Parts 000--009 at commit 61f18b5035}, \href{https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/11838}{PR 11838}, merged 2026-12-16 15:48 UTC.
+\bibitem{archive} OurGoldbachProofs, \href{https://github.com/OurGoldbachProofs/zhi-wei-sun-conjectures}{Zhi-Wei Sun's conjectures in Lean}, source archive and audit scripts.
+\end{thebibliography}
+\end{document}

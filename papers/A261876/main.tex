@@ -1,0 +1,180 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{A finite obstruction to a restricted four-square representation at 56271}
+\author{OurGoldbachProofs}
+\date{}
+\hypersetup{pdfauthor={OurGoldbachProofs},pdftitle={Zhi-Wei Sun conjectures -- OEIS A261876}}
+\begin{document}
+\maketitle
+\begin{abstract}
+For every representation $56271=x^2+y^2+z^2+w^2$ by nonnegative
+integers, the number $xy(42x^2+98y^2+14z^2)$ fails to be a square.
+We present an exhaustive verification using the unique even coordinate
+and the three ordered odd coordinates. A short integer computation
+checks 1588 representatives. We also explain the two-pointer algorithm
+used in the existing Lean certificate. The counterexample concerns the
+historical seven-triple statement in the comments of OEIS A261876.
+\end{abstract}
+
+\section{Which assertion is refuted?}
+Write $\mathbb N=\{0,1,2,\ldots\}$. Part (ii) of the conjecture in
+the comments of Sun's OEIS entry \cite{oeis} uses the set
+\begin{align*}
+ \mathcal T=\{&(1,8,20),(3,5,15),(6,14,4),(7,29,5),\\
+               &(18,38,18),(39,81,51),(42,98,14)\}.
+\end{align*}
+For every $(a,b,c)\in\mathcal T$ and every $n\in\mathbb N$, the
+assertion asks for $x,y,z,w\in\mathbb N$ satisfying
+\[
+ n=x^2+y^2+z^2+w^2,\qquad xy(ax^2+by^2+cz^2)\in\{r^2:r\in\mathbb N\}.
+\]
+The sequence's defining expression in part (i) is different.
+Conjecture 4.13(iv) in the December 2016 revision of Sun's paper
+\cite{sun} omits $(42,98,14)$, as noted in the version history of
+the formal problem \cite{history}. The distinction is essential when
+comparing the historical list with later formulations.
+
+\begin{theorem}\label{main}
+Put $N=56271$ and $Q(x,y,z)=xy(42x^2+98y^2+14z^2)$. For every
+$(x,y,z,w)\in\mathbb N^4$ with $x^2+y^2+z^2+w^2=N$, one has
+$Q(x,y,z)\ne r^2$ for all $r\in\mathbb N$.
+\end{theorem}
+This one member of $\mathcal T$ suffices to disprove the universal
+claim over that list. The theorem gives no conclusion about the other
+six members or about Sun's separate 24-conjecture. We follow the
+counterexample formalized in \cite{open}. Earlier work on the OEIS
+problem is also recorded in \cite{adam,oeis}.
+
+\section{A parity reduction}
+\begin{lemma}\label{parity}
+Every representation in Theorem~\ref{main} is a permutation of
+$(e,u,v,s)$, where $e\equiv2\pmod4$, $2\le e\le234$, and
+$1\le u\le v\le s$ are odd. For a fixed $e$ the remaining coordinates
+satisfy
+\[
+ 3u^2\le N-e^2,\qquad 2v^2\le N-e^2-u^2,\qquad
+ s^2=N-e^2-u^2-v^2.
+\]
+\end{lemma}
+\begin{proof}
+Since $N$ is odd, either one or three coordinates are odd. In the first
+case the sum is $1$ modulo $4$, contrary to $N\equiv3\pmod4$.
+Each of the three odd squares is $1$ modulo $8$, and $N\equiv7\pmod8$,
+so the even square is $4$ modulo $8$. Its root is $2$ modulo $4$.
+Since $238^2>N$, the largest possible such root is $234$. Sorting
+the odd coordinates gives the stated inequalities.
+\end{proof}
+In particular no coordinate can be zero. This excludes the trivial
+square value $Q=0$ that can occur in other four-square problems.
+Although the sum of squares is symmetric, $Q$ distinguishes the
+coordinates. We must restore all choices of the omitted coordinate
+$w$ and all six orders of the three other positions.
+
+\section{Exact enumeration}
+For $m\in\mathbb N$ write $I(m)=\lfloor\sqrt m\rfloor$. The following
+Python 3 program uses only integer operations. It prints the numbers of
+sorted representatives, permutations tested and square values found,
+respectively.
+\begin{verbatim}
+from math import isqrt
+from itertools import permutations
+
+N = 56271
+reps = tests = squares = 0
+for e in range(2, 235, 4):
+    for u in range(1, isqrt((N-e*e)//3)+1, 2):
+        R = N-e*e-u*u
+        for v in range(u, isqrt(R//2)+1, 2):
+            s = isqrt(R-v*v)
+            if s*s != R-v*v:
+                continue
+            reps += 1
+            for x, y, z, w in permutations((e,u,v,s)):
+                q = x*y*(42*x*x + 98*y*y + 14*z*z)
+                tests += 1
+                squares += int(isqrt(q)**2 == q)
+print(reps, tests, squares)
+\end{verbatim}
+The result is
+\[
+ (\text{representatives},\text{tests},\text{squares})=(1588,38112,0).
+\]
+The middle count is $24\cdot1588$. It counts permutations of positions
+with multiplicity when two or more odd coordinates agree.
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+By Lemma~\ref{parity}, every representation gives a choice of $e,u,v$
+in the three loop ranges. The upper bound on $v$ implies $R-v^2\ge v^2$.
+For a perfect square $R-v^2$, its unique nonnegative root $s$ is thus
+at least $v$ and is odd by parity. Conversely every retained triple
+produces such a representation. The innermost loop includes the
+original assignment of the coordinates. Since $I(q)^2=q$ holds exactly
+for squares, the last count rules out all assignments.
+\end{proof}
+
+\section{Comparison with the formal certificate}
+For fixed $e,u$ the Lean proof \cite{archive} scans the equation
+$v^2+s^2=R$ with two odd indices. Start at $v=u$ and an odd upper
+bound $s$ satisfying $(s+1)^2>R$. At each step all remaining possible
+pairs $(v',s')$ satisfy $v\le v'\le s'\le s$. If $v^2+s^2<R$, the
+entire row $v'=v$ is too small, so increase $v$ by two. If
+$v^2+s^2>R$, the entire column $s'=s$ is too large, so decrease $s$
+by two. In the equality case the pair is the unique solution in its
+row and column, by strict monotonicity of squaring on $\mathbb N$.
+Check all 24 assignments and remove both the row and column. When the
+indices cross, no pair remains. The implementation returns failure on
+exhausting its recursion budget, so a successful check entails coverage.
+
+For a quick exclusion of squares, the certificate rejects $q$ if
+$7\mid q$ but $49\nmid q$, or if its residue modulo $16$, $9$ or $5$
+lies outside $\{0,1,4,9\}$, $\{0,1,4,7\}$ or $\{0,1,4\}$,
+respectively. The first test uses primality of $7$ and the other three
+follow by squaring the residue classes. When all tests are inconclusive,
+the code seeks an $r$ and verifies the two strict inequalities
+$r^2<q<(r+1)^2$. Their validity alone suffices, regardless of the
+procedure that selected $r$.
+
+The lemmas \texttt{notSq\_sound}, \texttt{checkVS\_sound} and
+\texttt{checkU\_sound} establish these implications. The lemma
+\texttt{checkE\_all} verifies the 59 choices $e=4t+2$ for
+$0\le t\le58$ by kernel reduction. The exported negation is
+\begin{verbatim}
+Conjectures.Cuts.Refute161021d1de2c4944576c3510
+\end{verbatim}
+For the Lean 4.36.0 archive, the following commands reproduce the
+statement and axiom checks from the collection root.
+\begin{verbatim}
+lake exe cache get
+python3 audit.py --lean --task L-oeis-a261876-conjecture-3
+\end{verbatim}
+
+\paragraph{Acknowledgements and AI disclosure.}
+We thank Zhi-Wei Sun for the conjecture, the Formal Conjectures authors
+for the problem statement, and coracle-us, futurum-dev and Cameron-Lyons
+for the upstream formalization. The Goldbach adaptation by
+\texttt{@ustc-major}, reporting \texttt{gpt-6}, was merged in
+\href{https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/11717}{PR 11717}.
+An AI assistant helped prepare the manuscript and the direct enumeration.
+The Lean verdict is attributed to the archived verification record.
+
+\begin{thebibliography}{9}
+\bibitem{oeis} Z.-W. Sun, OEIS A261876, comments, part (ii),
+\url{https://oeis.org/A261876}.
+\bibitem{sun} Z.-W. Sun, \emph{Refining Lagrange's four-square theorem},
+version 12, Conjecture 4.13(iv), \url{https://arxiv.org/abs/1604.06723v12}.
+\bibitem{history} The Formal Conjectures Authors,
+\href{https://github.com/google-deepmind/formal-conjectures/commit/c5ad48a7da82199272a1629db0893b556589f324}{Revision notes on the triple list for OEIS A261876}.
+\bibitem{adam} T. Adamczewski, \emph{OEIS Open: How many conjectures can
+language models turn into theorems?}, \url{https://arxiv.org/abs/2608.11941}.
+\bibitem{open} coracle-us, futurum-dev and Cameron-Lyons,
+\href{https://lefttosolve.com/p/OeisA261876.conjecture_3}{Formal counterexample to the seven-triple statement},
+Open Math Agents, source blob \texttt{8ccc18c730eebe07a4150565f317a116e06cad83}.
+\bibitem{archive} OurGoldbachProofs,
+\href{https://github.com/OurGoldbachProofs/zhi-wei-sun-conjectures/tree/608c63b429372fc278c65ae149410c16f91d268d}{Zhi-Wei Sun's conjectures in Lean}, revision \texttt{608c63b42937},
+\href{https://www.goldbach.tech/api/v1/tasks/L-oeis-a261876-conjecture-3}{Goldbach verification record}.
+\end{thebibliography}
+\end{document}

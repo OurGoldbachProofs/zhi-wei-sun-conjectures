@@ -1,0 +1,128 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{A cubic transformation for two prime-square congruences of Zhi-Wei Sun}
+\author{OurGoldbachProofs}
+\date{}
+\hypersetup{pdfauthor={OurGoldbachProofs},pdftitle={Zhi-Wei Sun conjectures -- OEIS A208425}}
+\begin{document}
+\maketitle
+\begin{abstract}
+We evaluate the sum of the first $p$ terms of OEIS A208425 modulo $p^2$ for primes $p\ne3$. After a binomial summation, a cubic change of variables relates two polynomials over the prime field. The kernel of the Euler derivative controls the contribution of the degrees divisible by $p$. In one residue class a single exceptional summand survives, while in the other a finite beta sum gives a reciprocal central binomial coefficient.
+\end{abstract}
+
+\section{The question}
+For $n\ge0$ put
+\[
+ a_n=\sum_{k=0}^n\binom nk\binom{n-k}k\binom{n+k}k,
+ \qquad S_p=\sum_{n=0}^{p-1}a_n,\qquad C_j=\binom{2j}j.
+\]
+We take $\binom nk=0$ for $k>n\ge0$. The following theorem addresses part (ii) of Zhi-Wei Sun's November 2016 comment on Paul D. Hanna's sequence A208425 \cite{oeis}. Part (i), concerning $a_{pn}-a_n$, is outside our scope. We follow the strategy credited to wiseguy325 in the Formal Conjectures project \cite{fc} and the Goldbach implementation \cite{gold}. We give the two evaluations together using a projection on exponents divisible by $p$.
+
+\begin{theorem}\label{thm}
+Let $p$ be a prime. If $p\equiv1\pmod3$, then
+\[
+ S_p\equiv C_{(p-1)/3}\pmod{p^2}.
+\]
+If $p\equiv2\pmod3$, then the reduced numerator of
+\[
+ S_p-\frac{2p}{C_{(p+1)/3}}
+\]
+is divisible by $p^2$.
+\end{theorem}
+For $p=2$ the difference is $1+1-4/2=0$. Henceforth $p>3$. We write $h=(p-1)/2$ and $K=\mathbb F_p$. For $z\in K$, the symbol $pz$ modulo $p^2$ means $p$ times any integral lift of $z$.
+
+\section{Reduction to a sum over the prime field}
+For $0\le k\le h$ set $d_k=3k+1$, $w_k=(-4)^k\binom hk\in K$, and put
+\[
+ f_k=\begin{cases}w_k/d_k,&d_k\ne p,\\0,&d_k=p,\end{cases}
+ \qquad T=\sum_{k=0}^h f_k.
+\]
+These divisions are legitimate since $1\le d_k<3p/2$. Also $w_k=C_k$ in $K$ by substituting $h\equiv-1/2$ in the binomial polynomial.
+
+\begin{lemma}\label{red}
+Modulo $p^2$ we have
+\[
+ S_p\equiv pT+\begin{cases} C_{(p-1)/3},&p\equiv1\pmod3,\\0,&p\equiv2\pmod3.\end{cases}
+\]
+\end{lemma}
+\begin{proof}
+Factorial cancellation gives
+\[
+ \binom nk\binom{n-k}k\binom{n+k}k=\binom{3k}k C_k\binom{n+k}{3k}
+\]
+for $k\le n$, including the zero terms when $n<2k$. Summing the last binomial coefficient in $n$ by Pascal's rule gives
+\[
+ S_p=\sum_{k=0}^h b_k,\qquad b_k=\binom{3k}k C_k\binom{p+k}{3k+1}.
+\]
+In integers, $d_k b_k=pC_k\binom{p-1}{2k}\binom{p+k}k$. Both binomial coefficients on the right reduce to $1$ modulo $p$. Hence $b_k\equiv pf_k\pmod{p^2}$ whenever $d_k\ne p$. In the exceptional case $p=3m+1$ and $k=m$, the integer $m$ is even. Directly from $b_m$ we obtain
+\[
+ b_m=C_m\binom{p-1}m\binom{p+m}m
+ = C_m(-1)^m\prod_{j=1}^m(1-p^2/j^2)\equiv C_m\pmod{p^2}.
+\]
+\end{proof}
+
+\section{The cubic transformation}
+In $K[X]$ put $U=(1-X^3)/3$, $\epsilon=(-3)^h$ and
+\begin{align*}
+ A(X)&=\sum_{k=0}^h f_k X^{3p-2d_k}U^{d_k},&
+ B(X)&=\sum_{k=0}^h f_k X^{d_k},\\
+ D(X)&=3A(X)+\epsilon(X^{3p}+2)B(X).
+\end{align*}
+The least possible exponent $3p-2d_k$ is $1$. Euler's criterion and quadratic reciprocity give $\epsilon=(\frac p3)$, and $D(1)=3\epsilon T$.
+
+Write $E=X\frac{d}{dX}$ and $F(r,s)=\sum_{k=0}^h d_k f_k r^k s^{h-k}$. Differentiating each monomial product gives
+\begin{equation}\label{der}
+ ED=X\left(-(X^3+2)F(U^3,X^6)+\epsilon(X^{3p}+2)F(X^3,1)\right).
+\end{equation}
+Indeed $EU=-X^3$, $3(2U+X^3)=X^3+2$ and $3p-2d_k=1+6(h-k)$. The polynomial $F(r,s)$ equals $(s-4r)^h$ except that the term $w_m r^m s^{h-m}$ is omitted if $p=3m+1$. The full powers in \eqref{der} cancel. To see this, factor
+\[
+ X^6-4U^3=-\frac1{27}(X^3+2)^2(1-4X^3).
+\]
+Raising to $h$ and multiplying by $X^3+2$ gives $\epsilon(X^{3p}+2)(1-4X^3)^h$, since $(-1/27)^h=(-3)^h$ and $(X^3+2)^p=X^{3p}+2$.
+
+For any polynomial $P=\sum_j c_j X^j$ write $\Pi P=\sum_{p\mid j}c_j X^j$. Then $EP=0$ implies $P=\Pi P$, and in general
+\begin{equation}\label{proj}
+ P(1)=(\Pi P)(1)+\sum_{p\nmid j}\frac{[X^j]EP}{j}.
+\end{equation}
+This follows by comparing coefficients. The projection commutes with multiplication by a polynomial in $X^p$.
+
+\section{Primes congruent to one modulo three}
+Suppose $p=3m+1$, so $\epsilon=1$. Inserting the two omitted terms in \eqref{der}, with $3m=6(h-m)=p-1$, gives
+\begin{align*}
+ ED&=w_m X^p\left((X^3+2)(1-X^3)^{p-1}-(X^{3p}+2)\right)\\
+   &=3w_m\sum_{j=1}^{p-1}X^{p+3j}.
+\end{align*}
+Here $(1-X^3)^{p-1}=\sum_{j=0}^{p-1} X^{3j}$ by Frobenius. The last sum in \eqref{proj} for $D$ is zero, because $\sum_{j=1}^{p-1}1/j=0$ in $K$ by pairing $j$ with $p-j$.
+
+We also have $(\Pi D)(1)=0$. First $\Pi B=0$ by the omission of $d_m=p$. For $d_k<p$, the degrees of $X^{3p-2d_k}U^{d_k}$ lie strictly between $p$ and $4p$ and are $1$ modulo $3$. Neither $2p$ nor $3p$ has this residue. For $d_k\ge p$, the factor $U^p=(1-X^{3p})/3$ passes through $\Pi$ and vanishes at $1$. This proves the assertion. Thus $3T=D(1)=0$ and Lemma~\ref{red} proves the first part.
+
+\section{Primes congruent to two modulo three}
+Write $p=6s-1$, so $\epsilon=-1$. No term is omitted, giving $ED=0$. Again $\Pi B=0$. The exponents of $A$ are positive, less than $5p$, and congruent to $1$ modulo $3$. The only multiple of $p$ available is $2p$. Hence
+\[
+ D(X)=D(1)X^{2p}=-3TX^{2p}.
+\]
+Let $x=2^{4s-2}\in K$. Then $4x^3=2^{2(p-1)}=1$, $U(x)=x^3$, and $A(x)=x^3 B(x)$ since $x^p=x$. Write
+\[
+ M_n=\sum_{k=0}^n\frac{(-1)^k\binom nk}{3k+1}\quad(0\le n\le h).
+\]
+We have $B(x)=xM_h$. Thus $-3Tx^2=D(x)=(2x^3-2)xM_h$, or $2xT=M_h$.
+
+For $1\le n\le h$ we have $(3n+1)M_n=3nM_{n-1}$. Indeed, split $3n+1=(3k+1)+3(n-k)$ in the sum and use $(1-1)^n=0$. Since $M_0=1$ and $3(2s)=1$ in $K$, multiplication of the recurrences yields
+\[
+ M_h\binom{h+2s}{2s}=1.
+\]
+The binomial equals $\binom h{2s}$ modulo $p$ by $-h-1\equiv h$ and evenness of $2s$. Also $C_{2s}=(-4)^{2s}\binom h{2s}=4x\binom h{2s}$ in $K$. It follows that $TC_{2s}=2$. Lemma~\ref{red} yields $S_p C_{2s}\equiv2p\pmod{p^2}$. Since $C_{2s}$ is a unit at $p$, reducing the fraction preserves divisibility of the numerator by $p^2$. This proves Theorem~\ref{thm}.
+
+\section*{Acknowledgements and verification}
+We thank Zhi-Wei Sun, the Formal Conjectures authors, wiseguy325 for the earlier strategy, and \texttt{@kamyururi} for both Goldbach submissions (reported model \texttt{gpt-6.3-astra}). The Lean 4.36.0 declarations are \texttt{Conjectures.Oeis.A208425Goal2} and \texttt{Conjectures.Oeis.A208425Goal3}. The archived implementation uses an inverse-moment functional. The projection in \eqref{proj} expresses the same coefficient calculation. AI assisted in drafting this exposition. We make no claim to priority or to a new independent full replay.
+
+\begin{thebibliography}{9}
+\bibitem{oeis} OEIS Foundation Inc., \href{https://oeis.org/A208425}{A208425}, comment by Z.-W. Sun, 12 November 2016.
+\bibitem{fc} wiseguy325, \href{https://github.com/google-deepmind/formal-conjectures/pull/8670}{Formal Conjectures, pull request 8670}.
+\bibitem{gold} Goldbach, \href{https://www.goldbach.tech/api/v1/tasks/L-oeis-a208425-goal-2}{Goal2} (\href{https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/333e4b42d829c630fa1f13f21298c33702634be5}{\texttt{333e4b42d829}}) and \href{https://www.goldbach.tech/api/v1/tasks/L-oeis-a208425-goal-3}{Goal3} (\href{https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/c24ee767c51dd27a2b3a458c28cd98864008c3ca}{\texttt{c24ee767c51d}}), \href{https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/11714}{PR 11714}, merged 16 December 2026, 08:57 UTC.
+\end{thebibliography}
+\end{document}

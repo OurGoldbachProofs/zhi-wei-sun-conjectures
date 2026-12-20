@@ -1,0 +1,233 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Three finite certificates for prime representation problems involving Euler's totient}
+\author{OurGoldbachProofs}
+\date{}
+\hypersetup{pdfauthor={OurGoldbachProofs},pdftitle={Zhi-Wei Sun conjectures -- OEIS A234360}}
+\begin{document}
+\setlength{\emergencystretch}{3em}
+\maketitle
+\begin{abstract}
+We describe the counterexamples of Dev Pratap Singh to three assertions
+of Sun's Conjecture 3.28 concerning primes represented by expressions
+with exponent $\varphi(n-k)$. At the respective values $4722$, $7588$
+and $3998$, every admissible index is excluded by a proper divisor, a
+failed base-two Fermat congruence, or a strict interval between consecutive
+squares. We give a common verification algorithm and a cross-reference
+to three Lean formalizations. The conclusions require no minimality
+assertion about the witnesses.
+\end{abstract}
+
+\section{Statements and prior work}
+Let $\varphi$ denote Euler's totient function, with $\varphi(1)=1$.
+For integers $1\le k<n$ put $t=\varphi(n-k)$ and write
+\begin{align*}
+ A_n(k)&=(k+1)^t+k,\\
+ B_n(k)&=k(k+1)^t+1,\\
+ X_n(k)&=k^2(k+1)^t.
+\end{align*}
+Sun's Conjecture 3.28 \cite{sun,oeis} asks, among other things, for a
+prime value of each of $A_n$ and $B_n$ for every $n>1$, and a prime
+value of $k(k+1)^{t/2}-1$ for every $n>3$. The three choices of $k$
+are separate. The last expression is real and need not be an integer.
+Since $k(k+1)^{t/2}>0$, its value minus one equals a prime $p$ precisely
+when $X_n(k)=(p+1)^2$. This equivalence also handles odd $t$.
+
+\begin{theorem}\label{thm}
+The following statements hold.
+\begin{enumerate}
+\item For $1\le k<4722$, the number $A_{4722}(k)$ is composite.
+\item For $1\le k<7588$, the number $B_{7588}(k)$ is composite.
+\item For $1\le k<3998$, no prime $p$ satisfies $X_{3998}(k)=(p+1)^2$.
+\end{enumerate}
+\end{theorem}
+Singh reported these witnesses and released proof certificates
+\cite{singh,issue}. The numbering 1, 3, 4 in the formal collection
+corresponds to the first assertion of part (i) and both assertions of
+part (ii) in the OEIS comments. We restrict attention to these three
+assertions. We neither address the other assertion of part (i) nor use
+the search for smaller counterexamples.
+
+\section{Certificates and endpoints}
+For integers $M>2$ and $q\ge0$ define the predicate
+\[
+ C(M,q)=
+ \begin{cases}
+  2^{M-1}\not\equiv1\pmod M,&q=0,\\
+  1<q<M\ \text{ and }\ q\mid M,&q>0.
+ \end{cases}
+\]
+\begin{lemma}\label{cert}
+If $C(M,q)$ holds, then $M$ is composite.
+\end{lemma}
+\begin{proof}
+For $q>0$ the test gives a proper divisor greater than one. For $q=0$,
+if $M$ were prime then $2$ would be a unit modulo $M$ and Fermat's
+little theorem would give $2^{M-1}\equiv1\pmod M$.
+\end{proof}
+The zero marker thus invokes a one-sided test. A pseudoprime to base
+two would fail this certificate and would have to be excluded by
+some other means.
+
+For $n=3998$ and $k\le3995$, the units modulo $n-k\ge3$ pair off
+under negation without fixed points. Hence $t$ is even and the only
+possible prime is $M=k(k+1)^{t/2}-1$. The two remaining indices have
+$t=1$. Direct substitution gives
+\begin{align*}
+ 252634^2 &<3996^2\cdot3997<252635^2,\\
+ 252729^2 &<3997^2\cdot3998<252730^2.
+\end{align*}
+These inequalities also explain why replacing the half exponent by
+integer division throughout would change the problem.
+
+\section{Finite verification}
+The following partition of the indices uses the lists in
+\cite{archive}. The last column counts the strict square intervals.
+\[
+\begin{array}{c|r|rrr}
+ n & n-1 & \text{proper divisor} & \text{Fermat failure} & \text{interval}\\ \hline
+ 4722&4721&4004&717&0\\
+ 7588&7587&6453&1134&0\\
+ 3998&3997&3708&287&2
+\end{array}
+\]
+For example, $A_{4722}(1)=2^{4720}+1$ has divisor $65537$ since
+$4720=16\cdot295$ and $2^{16}\equiv-1\pmod{65537}$. Checking a
+divisor does not require a primality certificate for that divisor.
+
+The following Python 3 program gives a reproducible integer verification
+of all three rows. Run it at the root of the pinned collection
+\cite{archive}. It extracts only numerical hints from the Lean files.
+For $4722$ the files list triples $(k,t,q)$ for divisibility checks.
+For the other rows each list starts at the indicated lower endpoint
+and supplies one hint per successive index. Missing hints default to
+the Fermat test. The program recomputes all exponents. In particular,
+an incorrect hint can cause rejection but cannot certify a prime as
+composite. Modular powers for the largest inputs can be expensive.
+\begin{verbatim}
+from pathlib import Path
+from math import isqrt
+import re
+
+def hints(n, tag, pattern):
+    folder = Path('Conjectures/Cuts') / ('Refute' + tag)
+    table = {}
+    for path in folder.glob(pattern):
+        text = path.read_text(encoding='utf8')
+        if n == 4722:
+            pat = r'\((\d+), (\d+), (\d+)\)'
+            for k, t, q in re.findall(pat, text):
+                table[int(k)] = int(q)
+        else:
+            pat = r'(?:valid_of_check|segment) (\d+) (\d+) '
+            pat += r'\[([0-9, ]+)\]'
+            for lo, size, values in re.findall(pat, text):
+                for i, q in enumerate(values.split(',')):
+                    table[int(lo)+i] = int(q)
+    return table
+
+def verify(n, tag, pattern):
+    d = hints(n, tag, pattern)
+    phi = list(range(n))
+    for p in range(2, n):
+        if phi[p] == p:
+            for i in range(p, n, p):
+                phi[i] -= phi[i] // p
+    counts = [0, 0, 0]
+    for k in range(1, n):
+        t = phi[n-k]
+        if n == 4722:
+            M = (k+1)**t + k
+        elif n == 7588:
+            M = k*(k+1)**t + 1
+        elif t % 2 == 0:
+            M = k*(k+1)**(t//2) - 1
+        else:
+            X = k*k*(k+1)**t
+            r = isqrt(X)
+            if not r*r < X < (r+1)**2:
+                raise ValueError((n,k))
+            counts[2] += 1
+            continue
+        q = d.get(k, 0)
+        if M > 2 and 1 < q < M and M % q == 0:
+            counts[0] += 1
+        elif M > 2 and q == 0 and pow(2, M-1, M) != 1:
+            counts[1] += 1
+        else:
+            raise ValueError((n,k))
+    print(n, counts)
+
+verify(4722, '465f587a6882dd00a02dc961', 'Factors*.lean')
+verify(7588, 'dc2056862a319657cdc9180b', 'Lane*.lean')
+verify(3998, '9bb104a1c19d326d40af2885', 'Batch*.lean')
+\end{verbatim}
+
+\begin{proof}[Proof of Theorem~\ref{thm}]
+Initially the entry at $i$ in the sieve is $i$. At step $p$ the test
+for equality with $p$ holds exactly for primes, since a composite
+index has already been reduced by a smaller prime divisor. Each prime
+dividing $i$ contributes the factor $1-1/p$ once. The divisions are
+exact since unprocessed prime factors still divide the current entry.
+The final value is therefore $\varphi(i)$, also for $i=1$.
+The three finite checks in the table exhaust $1\le k<n$. In the first
+two rows Lemma~\ref{cert} applies directly to every value. In the last
+row it excludes every integral candidate for even $t$, and the strict
+square bounds exclude both odd cases. Each row consequently contradicts
+the corresponding universal assertion.
+\end{proof}
+
+\section{Lean evidence}
+The three exported declarations have prefix \texttt{Conjectures.Cuts.Refute}
+followed by the respective hexadecimal strings in the calls above.
+The first proof checks totients and aligns lists of factor and Fermat
+certificates with the entire interval. The second joins adjacent
+certified intervals using \texttt{Valid}. The third uses
+\texttt{Covers} and a separate odd-exponent test in \texttt{ok4}.
+The entry modules instantiate the conjectures at the displayed $n$.
+For the archived Lean 4.36.0 project \cite{archive}, the commands are
+\begin{verbatim}
+lake exe cache get
+for i in 1 3 4; do
+  python3 audit.py --lean --task L-oeis-a234360-conjecture-$i
+done
+\end{verbatim}
+The formal verdicts are those of Goldbach. During preparation of this
+note the proper divisors and the square intervals were checked separately.
+The Fermat portion relies on the archived proof records. The program
+above includes those modular exponentiations for reproducibility.
+
+\paragraph{Acknowledgements and AI disclosure.}
+We credit Zhi-Wei Sun for the questions and Dev Pratap Singh for the
+counterexamples and certificate work. We thank the Formal Conjectures
+authors for the formal statements. The Goldbach submission records
+list \texttt{@zhilizeng6648} (\texttt{gemini-4-neon},
+\href{https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/11697}{PR 11697}),
+\texttt{@ustc-major} (\texttt{gpt-6},
+\href{https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/11711}{PR 11711})
+and \texttt{@king-ty} (\texttt{gpt-6},
+\href{https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/11658}{PR 11658})
+for assertions 1, 3 and 4 respectively. An AI assistant helped draft
+the exposition and verification code.
+
+\begin{thebibliography}{9}
+\bibitem{sun} Z.-W. Sun, \emph{Conjectures on representations involving primes},
+Conjecture 3.28, \url{https://arxiv.org/abs/1211.1588}.
+\bibitem{oeis} Z.-W. Sun, OEIS A234360, comments and updates,
+\url{https://oeis.org/A234360}.
+\bibitem{singh} D. P. Singh, \emph{Three of the four assertions in Sun's
+Conjecture 3.28 (OEIS A234360) are false},
+\url{https://github.com/DevSingh05/oeis-a234360}.
+\bibitem{issue} Formal Conjectures, \href{https://github.com/google-deepmind/formal-conjectures/issues/8358}{issue 8358}, report of the three counterexamples.
+\bibitem{archive} OurGoldbachProofs,
+\href{https://github.com/OurGoldbachProofs/zhi-wei-sun-conjectures/tree/608c63b429372fc278c65ae149410c16f91d268d}{Zhi-Wei Sun's conjectures in Lean}, revision \texttt{608c63b42937},
+Goldbach task records for
+\href{https://www.goldbach.tech/api/v1/tasks/L-oeis-a234360-conjecture-1}{assertion 1},
+\href{https://www.goldbach.tech/api/v1/tasks/L-oeis-a234360-conjecture-3}{assertion 3} and
+\href{https://www.goldbach.tech/api/v1/tasks/L-oeis-a234360-conjecture-4}{assertion 4}.
+\end{thebibliography}
+\end{document}

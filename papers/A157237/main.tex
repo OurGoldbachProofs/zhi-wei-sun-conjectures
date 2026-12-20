@@ -1,0 +1,154 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{An exceptional odd integer for the sum of a prime and two weighted powers of two}
+\author{OurGoldbachProofs}
+\date{}
+\hypersetup{pdfauthor={OurGoldbachProofs},pdftitle={Zhi-Wei Sun conjectures -- OEIS A157237}}
+\begin{document}
+\maketitle
+\begin{abstract}
+The odd integer $667623212539751$ cannot be written as
+$p+2^x+11\cdot2^y$ with $p$ prime, $p\equiv1\pmod 6$ and $x,y\ge1$.
+This gives a zero of OEIS A157237 outside the list proposed by Zhi-Wei Sun.
+We present the certificate of Cameron-Lyons and diptobiswas in a form
+that can be checked with 549 greatest common divisors. We give an exact
+integer verification and identify the corresponding Lean theorem.
+\end{abstract}
+
+\section{The proposed list of exceptions}
+For $n\ge1$, put $N=2n-1$ and let $a(n)$ count the ordered pairs of
+positive integers $(x,y)$ for which $N-2^x-11\cdot 2^y$ is a prime
+congruent to $1$ modulo $6$. The prime is determined by the pair.
+Sun's conjecture of February 2009, recorded in \cite{oeis}, asserts
+that $a(n)=0$ if and only if
+\[
+ n\in E=\{1,\ldots,15\}\cup\{18,21,24,51,84,1011,59586\}.
+\]
+The use of the sequence index matters here. For example, the last
+listed index corresponds to the odd integer $119171$.
+
+\begin{theorem}\label{thm:exception}
+For $n_0=333811606269876$ we have $a(n_0)=0$ and $n_0\notin E$.
+\end{theorem}
+The witness and the certificate below come from \cite{open}. We give
+the full numerical data so that the exclusion can be checked without
+reconstructing the search that produced the witness. The argument
+leaves the least unlisted exception and the size of the exceptional set
+undetermined.
+
+\section{Reduction to a short list of integers}
+Write $N_0=2n_0-1=667623212539751$ and
+$m(x,y)=N_0-2^x-11\cdot 2^y$.
+\begin{lemma}
+Exactly 549 pairs of positive integers satisfy $m(x,y)>0$ and
+$m(x,y)\equiv1\pmod6$.
+\end{lemma}
+\begin{proof}
+Since $2^{50}>N_0$ and $11\cdot2^{46}>N_0$, positivity implies
+$1\le x\le49$ and $1\le y\le45$. The powers of two modulo $6$ alternate
+between $2$ and $4$ starting at exponent $1$. Since $N_0\equiv5$
+and $11\equiv-1$ modulo $6$, the required difference
+$2^x-2^y\equiv4\pmod6$ forces $x$ odd and $y$ even, and conversely.
+This gives $25\cdot22=550$ pairs before the size restriction.
+The pair $(49,44)$ has negative remainder. Every other pair has
+either $x\le47$ or $y\le42$, and
+\[
+ \max\{2^{47}+11\cdot2^{44},\ 2^{49}+11\cdot2^{42}\}<N_0.
+\]
+Thus exactly one pair is lost.
+\end{proof}
+
+\section{A common divisor certificate}
+Let $D$ be the integer obtained by concatenating the following six
+decimal strings, in order from top to bottom \cite{open}.
+\begin{verbatim}
+551320030979261880309366360102654174763484643478194052
+560152764777999664825589944201659312735949005270198479
+825166091047861644238971584077905603755659039487628896
+690016689458045259502568372784907246239898307164027015
+951523746014258698186904532513744579812717016957895781
+73349584688591360319138349912177152819260405
+\end{verbatim}
+For each remaining pair let $g(x,y)=\gcd(D,m(x,y))$. The table counts
+the pairs passing both strict inequalities $1<g(x,y)<m(x,y)$.
+\[
+\begin{array}{c|rr}
+ x & \text{eligible pairs}&\text{proper divisors found}\\ \hline
+ 1\text{--}10 &110&110\\
+ 11\text{--}20 &110&110\\
+ 21\text{--}30 &110&110\\
+ 31\text{--}40 &110&110\\
+ 41\text{--}49 &109&109\\ \hline
+ \text{total}&549&549
+\end{array}
+\]
+Here is a complete Python 3 check of the table. Save the six lines
+above as \texttt{D.txt}. The loops test the residue directly, so that
+the count also checks the parity reduction.
+\begin{verbatim}
+from math import gcd
+with open('D.txt') as stream:
+    D = int(''.join(stream.read().split()))
+N = 2 * 333811606269876 - 1
+counts = [[0, 0] for _ in range(5)]
+for x in range(1, 50):
+    for y in range(1, 46):
+        m = N - 2**x - 11 * 2**y
+        if m > 0 and m % 6 == 1:
+            row = counts[(x-1)//10]
+            row[0] += 1
+            row[1] += int(1 < gcd(D, m) < m)
+print(counts)
+\end{verbatim}
+\begin{proof}[Proof of Theorem~\ref{thm:exception}]
+The lemma exhausts the possible prime remainders. The finite computation
+above produces a divisor greater than one and strictly smaller than the
+remainder in each case. The upper inequality rules out the possibility
+that a prime remainder itself divides $D$. Hence no pair contributes to
+$a(n_0)$. Finally $n_0>59586$.
+\end{proof}
+
+\section{Formal statement and reproduction}
+The Lean entry in \cite{archive} uses the finite interval $[1,N]$ for
+both exponents. Every representation is in this interval since
+$t\le2^t$ for positive integers $t$. Its explicit strict inequality
+$2^x+11\cdot2^y<N$ guarantees that subtraction in the natural numbers
+agrees with integer subtraction. The lemma \texttt{certificate} uses
+\texttt{decide +kernel} on $\mathrm{Fin}(50)\times\mathrm{Fin}(46)$,
+with implications imposing the lower bounds and residue condition.
+The theorem \texttt{noRepresentation} converts the resulting proper
+divisors into vanishing of every summand. The exported declaration is
+\begin{verbatim}
+Conjectures.Cuts.Refute2bb07eff0c3aa46cbf965495
+\end{verbatim}
+From the collection root, with Lean 4.36.0 and the pinned Mathlib,
+the following commands request the cache and check the negated statement
+and its axiom dependencies.
+\begin{verbatim}
+lake exe cache get
+python3 audit.py --lean --task L-oeis-a157237-goal-main
+\end{verbatim}
+The archived verification record is the source for the formal verdict.
+The arithmetic check above is reproducible separately.
+
+\paragraph{Acknowledgements and AI disclosure.}
+We thank Zhi-Wei Sun for the problem and Cameron-Lyons and diptobiswas
+for the counterexample and divisor certificate. The Goldbach adaptation
+was submitted by \texttt{@ustc-major}, reporting \texttt{gpt-6}, and
+merged in \href{https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/11701}{PR 11701}.
+An AI assistant helped prepare this exposition and the numerical check.
+
+\begin{thebibliography}{9}
+\bibitem{oeis} Z.-W. Sun, OEIS A157237, comments on mixed sums of a
+prime and powers of two, \url{https://oeis.org/A157237}.
+\bibitem{open} Cameron-Lyons and diptobiswas,
+\href{https://github.com/lefttosolve2/open-math-agents/blob/2f153825f82db7e1b865ffa8e03248b01d91f8fd/proofs/OeisA157237.conjecture.lean}{Lean certificate for A157237}, Open Math Agents, revision \texttt{2f153825f82d}.
+\bibitem{archive} OurGoldbachProofs,
+\href{https://github.com/OurGoldbachProofs/zhi-wei-sun-conjectures/tree/608c63b429372fc278c65ae149410c16f91d268d}{Zhi-Wei Sun's conjectures in Lean}, revision \texttt{608c63b42937},
+\href{https://www.goldbach.tech/api/v1/tasks/L-oeis-a157237-goal-main}{Goldbach task record for A157237}.
+\end{thebibliography}
+\end{document}

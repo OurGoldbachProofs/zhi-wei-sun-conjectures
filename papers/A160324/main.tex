@@ -1,0 +1,125 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\NN}{\mathbb N_0}
+\title{Infinitely many exceptions for sums of polygonal numbers of orders 34, 35 and 36}
+\author{OurGoldbachProofs}
+\date{}
+\hypersetup{pdfauthor={OurGoldbachProofs},pdftitle={Zhi-Wei Sun conjectures -- OEIS A160324}}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give an elementary exposition of the counterexample of cjchaffin to the eventual representation question recorded in OEIS A160324. For every nonnegative integer $j$, the integer $(1019^{160j+2}-392089)/35904$ fails to be a sum of polygonal numbers of orders $34,35,36$. A completion of squares gives two positive factors whose product is $17$ times a norm from $\mathbb Q(\sqrt{-2})$. A residue condition forces an inert prime to occur to odd order in exactly one factor. We specify the version of the question and the corresponding Lean declaration.
+\end{abstract}
+
+\section{The question and the counterexamples}
+Throughout, $\NN=\{0,1,2,\ldots\}$. Put
+\[
+ P_r(x)=(r-2)\binom{x}{2}+x\qquad (r\ge3,\ x\in\NN).
+\]
+In a comment dated August 21, 2009, Zhi-Wei Sun asked whether, for each fixed $m\ge3$, every sufficiently large integer belongs to
+\[
+ \mathcal S_m=\{P_{m+1}(x)+P_{m+2}(y)+P_{m+3}(z):x,y,z\in\NN\}.
+\]
+See \cite{oeis} and the broader study \cite{sun}. The threshold may depend on $m$. The same entry discusses a version allowing an additional summand between $0$ and $m-3$. The counterexamples below concern the displayed set, with no additional summand. They leave open any separate question about the specific orders $4,5,6$.
+
+\begin{theorem}[cjchaffin, \cite{original}]\label{thm}
+For each $j\in\NN$, put
+\[
+ s_j=1019^{80j+1},\qquad N_j=\frac{s_j^2-392089}{35904}.
+\]
+Then $N_j$ is a positive integer outside $\mathcal S_{33}$ and $N_j\to\infty$.
+\end{theorem}
+The first term is $18$. The large spacing between successive terms comes from a congruence imposed on $s_j$. One such progression of exponents suffices for the quantifier ``sufficiently large.'' We follow the formal argument \cite{original,goldbach}. The source also references the related classification by Nistal \cite{nistal}. This note needs only the single choice $m=33$.
+
+\section{A norm obstruction}
+For a prime $q$ and a nonzero integer $a$, write $v_q(a)$ for the exponent of $q$ in $|a|$.
+\begin{lemma}\label{norm}
+If $q$ is a prime congruent to $5$ or $7$ modulo $8$ and $v^2+2u^2>0$ for $u,v\in\mathbb Z$, then $v_q(v^2+2u^2)$ is even.
+\end{lemma}
+\begin{proof}
+The supplementary laws of quadratic reciprocity give
+\[
+ \left(\frac{-2}{q}\right)=(-1)^{(q-1)/2+(q^2-1)/8}=-1.
+\]
+If $q$ divides the norm and $u$ is a unit modulo $q$, then $(v/u)^2=-2$ in $\mathbb F_q$, a contradiction. Hence $q\mid u$, and the norm equation gives $q\mid v$. Dividing both coordinates by $q$ divides the positive norm by $q^2$. Repeating until the norm is prime to $q$ proves the assertion.
+\end{proof}
+
+\begin{lemma}\label{product}
+Suppose $A,B$ are positive integers, $A\equiv5\pmod 8$, and $A+2B=1019^e$ with $e\in\NN$. There are no integers $u,v$ satisfying
+\[
+ AB=17(v^2+2u^2).
+\]
+\end{lemma}
+\begin{proof}
+On the units modulo $8$ the function taking value $1$ on $1,3$ and $-1$ on $5,7$ is a multiplicative character, since $\{1,3\}$ is an index-two subgroup. Its value on $A$ is $-1$, so some prime $q\equiv5,7\pmod8$ occurs with odd exponent in $A$. Such a prime differs from both $17$ and $1019$, which are $1$ and $3$ modulo $8$, respectively. For completeness, the remainders of $1019$ at the primes
+\[
+ 2,3,5,7,11,13,17,19,23,29,31
+\]
+are $1,2,4,4,7,5,16,12,7,4,27$, respectively, proving primality since $32^2>1019$. If $q\mid B$ then $q\mid1019^e$, which is impossible. Thus $v_q(AB)$ is odd. Lemma~\ref{norm} gives an even valuation for the proposed right side, which would be positive.
+\end{proof}
+
+\section{Completing the square}
+The coefficients can be obtained by diagonalizing the part in $x,z$ with $x+z$ as one coordinate. The complementary linear form $32x-34z$ gives
+\[
+ 66(32x^2+34z^2)=32\cdot34(x+z)^2+(32x-34z)^2.
+\]
+The linear terms of the polygonal polynomials determine the translations. Set
+\[
+ t=544(x+z)-511,\qquad u=32x-34z+1,\qquad v=66y-31.
+\]
+Direct expansion gives the identity
+\begin{align*}
+ t^2+136(v^2+2u^2)
+ &=392089+17952\big(32x^2-30x+33y^2-31y+34z^2-32z\big)\\
+ &=392089+35904\big(P_{34}(x)+P_{35}(y)+P_{36}(z)\big).
+\end{align*}
+Indeed, the mixed coefficient is $2\cdot544^2-544\cdot32\cdot34=0$ and the constant term is $511^2+136(31^2+2)=392089$.
+
+\begin{proof}[Proof of Theorem~\ref{thm}]
+Successive squaring modulo $35904$ gives
+\[
+\begin{array}{c|rrrrrrr}
+ i&1&2&4&8&16&32&64\\ \hline
+ 1019^i\bmod35904&1019&33049&817&21217&32641&19585&9793
+\end{array}
+\]
+and $9793\cdot32641\equiv1\pmod{35904}$. Thus $s_j\equiv1019\pmod{35904}$. Since $1019^2-392089=18\cdot35904$, the sequence $N_j$ consists of positive integers and tends to infinity.
+
+Suppose that $N_j=P_{34}(x)+P_{35}(y)+P_{36}(z)$, and write $s=s_j$. The preceding identity yields
+\[
+ (s-t)(s+t)=136(v^2+2u^2)>0,
+\]
+where strict positivity follows from $66y-31\ne0$. Both factors are positive because their sum is $2s>0$. As $16\mid35904$, we have $s\equiv11\pmod{16}$ and $t\equiv1\pmod{16}$. Consequently
+\[
+ A=\frac{s-t}{2},\qquad B=\frac{s+t}{4}
+\]
+are positive integers with $A\equiv5\pmod8$. They satisfy
+\[
+ A+2B=s=1019^{80j+1},\qquad AB=17(v^2+2u^2),
+\]
+contrary to Lemma~\ref{product}. This excludes a representation for every $j$. For any proposed threshold at $m=33$, choosing $j$ large enough now contradicts eventual membership.
+\end{proof}
+
+\section{Formal statement and provenance}
+The Goldbach task \href{https://www.goldbach.tech/api/v1/tasks/L-oeis-a160324-goal-5}{\texttt{L-oeis-a160324-goal-5}} records a refutation. Its Lean theorem is the negation of the quantified assertion $\forall m>2,\ \forall^{\mathrm{eventually}} n,\ n\in\mathcal S_m$. In the archived file \cite{goldbach}, \texttt{norm\_even\_factor} and \texttt{no\_norm\_product} correspond to the two lemmas. The final declaration is
+\begin{center}\small\texttt{Conjectures.Cuts.Refute6c2e81acf51a49ca35240aeb}.\end{center}
+The file imports Mathlib alone. The collection's \href{https://github.com/OurGoldbachProofs/zhi-wei-sun-conjectures/blob/608c63b429372fc278c65ae149410c16f91d268d/VERIFICATION.md}{verification record} reports a local Lean 4.36.0 check using cached Mathlib, with the axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. The following command in the collection checks the frozen negation and prints the axiom dependencies.
+\begin{verbatim}
+python3 audit.py --lean --task L-oeis-a160324-goal-5
+\end{verbatim}
+
+\paragraph{Acknowledgements and AI disclosure.}
+We thank Zhi-Wei Sun for the question and the Formal Conjectures contributors for the statement. The source credits cjchaffin with Codex (GPT-6.2 Astra) for the original proof and \texttt{@ustc-major} for the Goldbach adaptation (reported model \texttt{gpt-6}). The adaptation was merged on 16 December 2026 at 08:08 UTC in \href{https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/11700}{PR 11700}. AI assisted in preparing this exposition from the cited sources. We make no priority claim and report no additional full-project replay.
+
+\begin{thebibliography}{9}
+\bibitem{oeis} OEIS Foundation Inc., \emph{The On-Line Encyclopedia of Integer Sequences}, \href{https://oeis.org/A160324}{A160324}, comments by Z.-W. Sun (2009).
+\bibitem{sun} Z.-W. Sun, On universal sums of polygonal numbers, \emph{Sci. China Math.} \textbf{58} (2015), 1367--1396, \href{https://arxiv.org/abs/0905.0635}{arXiv:0905.0635}.
+\bibitem{original} cjchaffin, Lean proof for the consecutive polygonal orders question, \href{https://github.com/lefttosolve2/open-math-agents/pull/15250}{Open Math Agents, pull request 15250}.
+\bibitem{nistal} J. Nistal, related classification referenced by the formal source, \href{https://aixiv.online/abs/2612.05540}{aiXiv 2612.05540}.
+\bibitem{goldbach} \texttt{@ustc-major}, \href{https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/5c014bbf3cf04bd0a1b5f6da7d5c7036b9b8c3a9/lean/Conjectures/Cuts/Refute6c2e81acf51a49ca35240aeb.lean}{Goldbach adaptation of A160324, goal 5}, commit \texttt{5c014bbf3cf0}, Apache-2.0.
+\end{thebibliography}
+\end{document}

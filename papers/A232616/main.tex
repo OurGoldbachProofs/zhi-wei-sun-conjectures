@@ -1,0 +1,505 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\eps}{\varepsilon}
+\title{Perfect powers at distance equal to an exponent\\in two conjectures of Zhi-Wei Sun}
+\author{OurGoldbachProofs}
+\date{}
+\hypersetup{pdfauthor={OurGoldbachProofs},pdftitle={Zhi-Wei Sun conjectures -- OEIS A232616}}
+\begin{document}
+\setlength{\emergencystretch}{4em}
+\maketitle
+\begin{abstract}
+We present the two Goldbach Lean results for $x^n\pm n=y^m$ with all
+four integers greater than one. The minus sign gives $2^5-5=3^3$ and
+$2^7-7=11^2$, and the plus sign gives $5^2+2=3^3$ and $5^3+3=2^7$.
+We isolate the spectral height estimates and a Lebesgue--Nagell theorem
+used as formal inputs. We derive the finite search bounds, describe
+the exceptional quadratic and cubic calculations, and give an integer
+algorithm for verifying the residual cases. This is an exposition of
+computer-assisted proofs, with explicit references to the dependencies
+for the height estimates and to the finite certificates.
+\end{abstract}
+
+\section{Statement and organization}
+Sun's entry A232616 \cite{sun} concerns the least initial segment of
+$2^k-k$ covering all residue classes modulo a given integer. In part (ii)
+of its comments he posed two separate perfect-power questions. The
+following theorem concerns exactly these two questions. The growth
+assertion about the least initial segment lies outside its scope.
+
+\begin{theorem}\label{th:main}
+For integers $x,n,y,m>1$, the complete lists, in the order $(x,n,y,m)$,
+are
+\[
+\begin{array}{c|cc}
+x^n-n=y^m &(2,5,3,3)&(2,7,11,2)\\
+x^n+n=y^m &(5,2,3,3)&(5,3,2,7).
+\end{array}
+\]
+\end{theorem}
+
+We use the archived specializations of the cyclic fibre estimates from
+the OpenAI mathematical development as adapted in Goldbach
+\cite{inputs,minus,plus}. The exact numerical statements used below
+are given in Sections~\ref{sec:six} and~\ref{sec:four}. Their validity
+is a substantial external input to the written proof. Neither ordinary
+asymptotic $abc$ nor an ineffective finiteness theorem would supply the
+numerical cutoffs here. The other substantial input is the archived
+Lebesgue--Nagell theorem for the shift $-2$ \cite{ln}. We cite these
+as Lean results and make no claim of independent validation of their
+upstream proofs. All decimals in the inequalities denote exact rationals.
+
+If $p$ is a prime divisor of $m$, put $Y=y^{m/p}$. We first solve
+\begin{equation}\label{eq:main}
+ x^n+\eps n=Y^p,\qquad \eps\in\{-1,1\},\qquad x,Y,n\geq2.
+\end{equation}
+Since $x^n\geq 2^n>n$, subtraction in the minus equation agrees with
+subtraction in the natural numbers used by Lean. Every surviving $Y$
+will be prime, forcing $m=p$. Conversely direct evaluation verifies
+all four displayed solutions.
+
+\section{Removing the common divisor}
+Set
+\[
+ g=\gcd(x^n,n),\qquad u=x^n/g,\qquad v=Y^p/g,\qquad w=n/g.
+\]
+The three positive integers $u,v,w$ are pairwise coprime and
+$u+\eps w=v$. For a prime $l$, write $v_l$ for the additive valuation.
+\begin{lemma}\label{l:val}
+The integer $v$ is a $p$th power. For $l\mid u$ one has
+$v_l(u)\geq n-v_l(n)$. If $n$ is squarefree, then $g=1$.
+For $n\geq4$ one has $w^2\leq u$.
+\end{lemma}
+\begin{proof}
+If $l\mid g$ then $v_l(x^n)\geq n>v_l(n)$, the last inequality following
+from $2^n>n$. Thus $v_l(Y^p)=v_l(n)=v_l(g)$, so the prime disappears
+from $v$. All its remaining prime multiplicities are multiples of $p$.
+The estimate for $u$ follows by subtracting $v_l(g)\leq v_l(n)$.
+A prime common to $x^n$ and $n$ divides both bases, forcing $l^2\mid n$.
+Finally $n^2\leq2^n$ for $n\geq4$ by induction. Dividing by $g^2$
+gives the last assertion.
+\end{proof}
+For $n\geq9$ we have $v_l(n)\leq n-7$. This follows for $n=9$ by
+inspection and thereafter from $n<2^{n-6}$. For $n=8$ and $x$ even,
+the valuation of $x^8\pm8$ at 2 is exactly 3, forcing $p=3$.
+
+\section{The higher-power bounds}\label{sec:six}
+We record the integer specialization of the degree-six estimate
+from \cite{minus,plus}. The relevant declarations are
+\texttt{fiber\_general}, \texttt{height\_general} and the rate
+\texttt{valid\_five} in the two developments. The common ingredient
+is the global inequality obtained from \texttt{Spectral.inequality}
+and \texttt{localBridge} in the Beal formalization \cite{inputs}.
+
+\begin{proposition}[Degree-six input]\label{p:6}
+Let $U,V,W>0$ be integers, $|U-V|=W$, $\gcd(U,W)=1$. Take
+$(M,J)=(3,0.40026)$ or $(5,0.442)$ and $c\geq0$. Suppose
+\[
+ (c+1/6)v_l(U)\geq1\quad(l\mid U),\qquad v_l(V)\geq M\quad(l\mid V).
+\]
+Then
+\begin{equation}\label{eq:six}
+ J\log V-c\log U-\tfrac56\log W
+ \leq\max\{9,\log(U^{1/3}+W^{1/3})\}+3.002.
+\end{equation}
+\end{proposition}
+
+For clarity, the specialization takes the singleton pair $(U,U-V)$,
+whose difference is $V$. The nonarchimedean lower contributions are
+$Jv_l(V)-cv_l(U)-5v_l(W)/6$. Summing against $\log l$ gives the left
+side by prime factorization. The archimedean term is
+$\log(U^{1/3}+W^{1/3})$. The certified degree-six expense is at most
+$3.002$. The local comparison and the rate inequalities are the parts
+delegated to the cited spectral input.
+
+\begin{lemma}\label{l:6}
+Assume $W^2\leq U$ in Proposition~\ref{p:6}. For $M=3$, if $r=1$ or
+$2$ and $c=(2-r)/30$, then $U^r\leq 2^{130}W^{25}$.
+For $M=5$ and $c=0$ we have $U\leq2^{41}W^8$.
+\end{lemma}
+\begin{proof}
+In the first case $U<2^{64}$ suffices immediately. Otherwise $W/U\leq
+2^{-32}$, $U\leq1.001V$ and $(W/U)^{1/3}<0.001$. The maximum in
+\eqref{eq:six} is at most $(\log U)/3+0.001$. Thus
+\[
+ \tfrac r{30}\log U\leq (0.40026-c-1/3)\log U
+ \leq 3.0035+\tfrac56\log W.
+\]
+Here $3.002+0.001+0.40026\log(1.001)<3.0035$ and
+$30\cdot3.0035<130\log2$. In the second case we can suppose
+$U\geq2^{40}$, whence $W/U\leq 2^{-20}<10^{-6}$. The maximum is at
+most $(\log U)/3+0.01$ and again $U\leq1.001 V$. Hence
+\[
+ (0.442-1/3)\log U\leq3.013+\tfrac56\log W.
+\]
+Division gives the claim since $3.013/(0.442-1/3)<41\log 2$ and
+$(5/6)/(0.442-1/3)<8$.
+\end{proof}
+
+Apply the lemma to $(u,v,w)$ from Lemma~\ref{l:val}. A bound
+$u^r\leq A w^b$ with $b\geq r$ implies $(x^n)^r\leq A n^b$ by
+multiplication by $g^r$. We obtain the following cases.
+\begin{enumerate}
+\item If $p=3$ and $n=5,8$, every prime in $u$ has multiplicity at
+least five. For $n=5$ use squarefreeness, and for $n=8$ the possible
+loss is at most three. Thus $r=1$ applies, giving $x^n\leq2^{130}n^{25}$.
+\item If $p=3$ and $n\geq6$, $n\ne8$, the multiplicity is at least six,
+by squarefreeness for 6 and 7 and the valuation estimate thereafter.
+Thus $(x^n)^2\leq 2^{130}n^{25}$ and $n<180$.
+\item If $p\geq5$ and $n\geq6$, the same multiplicity condition holds,
+including $n=8$ since $x$ is then odd. Taking $M=5$ yields
+$x^n\leq2^{41}n^8$, $n<100$.
+\item If $n\in\{3,5\}$ and $p\geq7$, interchange the roles of the powers.
+Take $(U,V,W)=(Y^p,x^n,n)$ and $r=2$. The coprimality condition holds
+by squarefreeness, and $n^2\leq2^7\leq Y^p$. We get
+$(Y^p)^2\leq 2^{130}n^{25}$ and $p<96$. For $(n,p)=(3,5)$ the same
+argument with $r=1$ gives $Y^5\leq2^{130}3^{25}$, hence $Y<2^{34}$.
+\end{enumerate}
+For the bounds on $n$ in items 2 and 3, compare $2^{2n}$ and $2^n$
+with the corresponding upper bounds at $180$ and $100$. The ratios
+increase thereafter, as follows by taking successive quotients. The
+bound on $p$ follows from $2^{192}>2^{130}5^{25}$.
+
+\section{Squares and the second quadratic norm}\label{sec:four}
+For $p=2$ write $v=z^2$ as allowed by Lemma~\ref{l:val}. Only odd $n$
+need be considered. Indeed, if $n=2k$, the nearest other square to
+$(x^k)^2$ is at distance $2x^k-1\geq2^{k+1}-1>2k$.
+
+\begin{proposition}[Quartic input]\label{p:4}
+Let $u,w,z$ be positive integers with $z^2=u+\eps w$, $w$ odd,
+$\gcd(u,w)=1$, $u\geq2^{64}$ and $w^2\leq u$. Write $d=2$ for even
+$u$ and $d=1$ otherwise. Choose $(M,j)=(7,0.585)$ or $(5,0.567)$.
+Suppose $v_l(u)-2\mathbf 1_{l=2}\geq M$ for every prime $l\mid u$.
+With $f=j$ for even $u$ and $f=1$ otherwise, the bound is
+\begin{align*}
+ \tfrac j2\log u-\tfrac78\log w-f\log 2
+ &\leq \max\{9,\tfrac14\log u-\tfrac12\log d+0.02\}
+ +2.020+\log 2.
+\end{align*}
+\end{proposition}
+
+This is \texttt{Square.bound} in the two \texttt{SquareGlobal} modules
+\cite{minus,plus}. To see why the two signs share the estimate, choose
+$s^2=\eps w$ and use both $s$ and $-s$. For each choice the numbers
+$(s+z)/d$ and $(s-z)/d$ have product $-u/d^2$ and sum $2s/d$.
+The loss of two at the prime 2 is precisely the effect of $d^2$.
+The local estimate in \texttt{SquareLocal} is applied to the pair of
+conjugates. The archimedean bound follows from $|s|=\sqrt w$,
+$|s-z|\leq\sqrt u+2\sqrt w$ and
+\[
+ \sqrt{|2s|}+\sqrt{|s-z|}\leq u^{1/4}+4w^{1/4}
+ \leq1.02 u^{1/4}.
+\]
+The stated rate and expense are those of the cited formal inequality.
+
+For odd $n\geq9$, the condition for $M=7$ holds at odd primes by
+Lemma~\ref{l:val} and at 2 because $g$ is odd. For $u\geq2^{64}$
+the logarithmic term realizes the maximum. Discarding the gain from
+$d$ and using $f\leq1$ gives
+\[
+ 0.0425\log u\leq 4.95\log 2+\tfrac78\log w,
+\]
+since $2.040+2\log 2<4.95\log2$. The same holds trivially below
+$2^{64}$. Multiplying by 400 and restoring $g$ gives
+\begin{equation}\label{eq:square}
+ (x^n)^{17}\leq2^{1980}n^{350},\qquad n<320.
+\end{equation}
+Indeed $2^{17n}/n^{350}$ exceeds $2^{1980}$ at $320$ and increases
+thereafter.
+
+At $n=7$, $g=1$. Odd $x$ again allows $M=7$, giving $x<2^{26}$
+by $0.0425\cdot7\cdot26>4.95+3\cdot7/8$. For even $x$ the plus
+sign is impossible modulo four. In the minus case use $M=5$, $d=2$,
+$f=0.567$. If $x\geq2^{28}$ then
+\[
+ 0.0335\cdot196\log2\leq 2.040+(0.567+1/2)\log2+\tfrac78\log7,
+\]
+which is false. At $n=5$ with the plus sign $x$ must be odd, since
+even $x$ would give $Y^2\equiv5\pmod8$.
+For $x\geq2^{46}$ the choice $M=5$, $d=1$ would imply
+$0.0335\cdot230\log2\leq2.040+2\log2+(7/8)\log5$, also false.
+
+For $n=2$ and odd $p$ the minus equation is excluded by
+\texttt{LebesgueNagellOddPrime} \cite{ln}, which gives only
+$(x,Y)=(\pm1,-1)$ over the integers. In the plus equation both bases
+are odd by reduction modulo four. For $p\geq11$ we use the further
+quartic input \texttt{MinusTwo.Height.main\_log\_ineq} of \cite{plus},
+specialized to $x^2+2=Y^p$ and $Y\geq3$. With $L=p\log Y$ it reads
+\[
+ 0.298L-\tfrac{21}{8}\log2\leq\max\{9,L/4+0.3\}+2.020.
+\]
+If $L\geq125\log2$, the second term realizes the maximum and
+$0.048L\leq2.320+(21/8)\log2<0.048\cdot125\log2$, a contradiction.
+Thus $Y^p<2^{125}$.
+
+\section{Exceptional exponents}
+We give details of the low-degree steps. Some standard ideal-theoretic
+arguments below shorten the explicit ring computations of the archive.
+
+\subsection{Equal powers, fourth powers, and the shift two}
+For $n=p\geq3$, consecutive $n$th powers above the base 1 differ by at
+least $2^n-1>n$. For $n=4$ and odd $p$ an even $x$ gives valuation two
+at 2, which is impossible. For odd $x$ the factors $x^2-2,x^2+2$ of
+$x^4-4$ are coprime, hence both $p$th powers. Their difference four is
+too small. Similarly
+\[
+ x^4+4=((x-1)^2+1)((x+1)^2+1).
+\]
+Any common prime divisor would divide $4x$, and since the factors are
+odd, it would divide $x$ and then 2. Thus write the factors as $a^p,b^p$
+with $3\leq a<b$, both odd. We would have
+$4x=b^p-a^p\geq6a^{p-1}\geq6\sqrt{(x-1)^2+1}>4x$ for $x\geq3$.
+
+For $x^2+2=Y^p$, $p\in\{3,5,7\}$, work in the norm-Euclidean ring
+$\Z[\sqrt{-2}]$ (round both rational coordinates to the nearest integer).
+The conjugate factors are coprime since their difference divides no
+prime above an odd prime and $Y$ is odd. The units $\pm1$ are $p$th
+powers, so $x+\sqrt{-2}=(a+b\sqrt{-2})^p$. The irrational coefficient
+forces $b=\pm1$. With $t=a^2$, the following expressions must equal $\pm1$
+for $p=3,5,7$, respectively,
+\[
+ 3t-2,\qquad 5t^2-20t+4,\qquad 7t^3-70t^2+84t-8.
+\]
+For the first, $t=1$ gives $Y=t+2=3$ and $x=5$. For the second,
+reduction modulo five leaves only $-1$, or $t^2-4t+1=0$. For the third,
+reduction modulo seven leaves only $-1$, or $t^3-10t^2+12t-1=0$.
+Neither polynomial has a nonnegative integer root by the rational root test.
+
+\subsection{The two minus cases with \texorpdfstring{$p=2$}{p=2}}
+If $Y^2+3=x^3$, an even $x$ is impossible modulo eight. Thus $Y$ is even
+and $x\equiv3\pmod4$. But
+$(x+1)(x^2-x+1)=Y^2+4$. The second factor is $3\pmod4$ and has a prime
+divisor $l\equiv3\pmod4$. Then $(Y/2)^2\equiv-1\pmod l$, impossible.
+
+For $Y^2+5=x^5$ we have $x$ odd, since $4\mid x^5$ would force
+$Y^2\equiv3\pmod4$. Also $5\nmid x$ by Lemma~\ref{l:val}.
+In $\Z[\sqrt{-5}]$ the ideals generated by $Y\pm\sqrt{-5}$ are coprime,
+since common divisors would lie over 2 or 5. Each is a fifth power of
+an ideal. By the imaginary quadratic Minkowski bound, every ideal class
+has an integral representative of norm at most $2\sqrt{20}/\pi<3$.
+The unique prime above 2 has square $(2)$, so there is no 5-torsion.
+It follows that $Y+\sqrt{-5}=(a+b\sqrt{-5})^5$, absorbing a sign. The
+coefficient of $\sqrt{-5}$ is divisible by five, a contradiction.
+
+\subsection{The cubic \texorpdfstring{$Y^2=x^3+3$}{Y squared = x cubed + 3}}
+Modulo four and nine respectively one obtains $2\mid Y$ and $3\nmid Y$.
+The conjugates $Y\pm\sqrt3$ are coprime in $\Z[\sqrt3]$. This ring is
+norm-Euclidean by coordinate rounding, and its units are
+$\pm(2+\sqrt3)^k$ (the negative Pell equation is impossible modulo three,
+and $2+\sqrt3$ is the least unit greater than one). Hence $Y+\sqrt3$ is
+a cube times one of $1,2+\sqrt3,2-\sqrt3$. A cube alone has irrational
+coefficient divisible by three. For the other two possibilities, comparing
+the irrational coefficient gives, after replacing $a$ by $-a$ in the
+second case,
+\begin{equation}\label{eq:thue}
+ a^3+6a^2b+9ab^2+6b^3=1.
+\end{equation}
+
+Here is the unit calculation for \eqref{eq:thue}, following the
+\texttt{Mordell.ZCubic} argument of \cite{plus}. Let $\theta$ be the
+real root of $T^3-3T-4$, which is irreducible by the rational root test.
+The left side is the norm of $a+2b+b\theta$. In the order $\Z[\theta]$
+the inverse units
+\[
+ E=-7+\theta+\theta^2,\qquad D=9+11\theta+5\theta^2
+\]
+have norm one and $1<D<58$. Every norm-one element is a power of $E$.
+We include a small enumeration to justify this last step. Multiply by a
+power of $D$ to place the real value of $h=A+B\theta+C\theta^2$ in
+$[1,D)$. The other two conjugates have absolute value at most one.
+All roots $r$ of $P(T)=T^3-3T-4$ satisfy $|r|<2.2$ and
+$|P'(r)|>5$. Indeed $2.19<\theta<2.20$, the nonreal roots have
+modulus $\sqrt{4/\theta}$ and real part $-\theta/2$, and
+$|r^2-1|^2=(|r|^2+1)^2-4(\Re r)^2$.
+Interpolating $h(T)$ at the three roots with basis
+$(T^2+rT+r^2-3)/P'(r)$ gives
+$|A|,|B|,|C|<100$. The enumeration can be made entirely integral.
+For $-100\leq A,B,C\leq100$ retain only those with
+\[
+ \det\begin{pmatrix} A&4C&4B\\B&A+3C&3B+4C\\C&B&A+3C\end{pmatrix}=1.
+\]
+For each such triple, evaluate $A+Bt+Ct^2$ by interval arithmetic on
+$2.19582334\leq t\leq2.19582335$ (the two endpoint values of $P$ have
+opposite signs). The triples whose interval meets $[1,58]$ are
+$(1,0,0)$ and $(9,11,5)$. The second is the excluded endpoint $D$.
+
+The coefficient of $\theta^2$ in $E^k$ vanishes only for $k=0$.
+For $X=E,D$ this coefficient is nonzero modulo three in $X$ and $X^2$.
+Also $X^3=1+3H$ with $H=-152+\theta+31\theta^2$ or
+$9944+11987\theta+5459\theta^2$, respectively. Thus $3\mid k$ is
+necessary. For $|k|=3^{s+1}t$, $3\nmid t$, repeated cubing and then
+the binomial theorem give
+\[
+ X^{|k|}\equiv1+3^{s+1}tH\pmod{3^{s+2}}.
+\]
+The quadratic coefficient cannot be zero. Applied to $a+2b+b\theta$,
+this proves $a=1,b=0$, forcing $|Y|=2$ and $x=1$, excluded here.
+
+\subsection{The quintic \texorpdfstring{$Y^2=x^5+5$}{Y squared = x to the fifth + 5}}
+By Section~\ref{sec:four}, $x<2^{46}$, $x$ is odd and $5\nmid x$.
+Put $\phi=(1+\sqrt5)/2$. In $\Z[\phi]$ the conjugates $Y\pm\sqrt5$
+are coprime by their difference and their norm. The ring is norm-Euclidean
+by rounding coefficients in the basis $1,\phi$, with norm $a^2+ab-b^2$.
+Its units are $\pm\phi^k$, since there is no unit strictly between 1 and
+$\phi$ (compare the integral trace of a unit of norm $1$ or $-1$).
+We obtain
+\[
+ Y+\sqrt5=(\phi-1)^r(a+b\phi)^5,\quad 0\leq r<5,\qquad
+ 1<|a^2+ab-b^2|=x<2^{46}.
+\]
+The $\phi$ coefficient must be two. For $r=0$ it is divisible by five.
+For $r=1,3$ it is respectively one of
+\begin{align*}
+ F_0(a,b)&=a^5+10a^3b^2+10a^2b^3+10ab^4+3b^5,\\
+ F_1(a,b)&=2a^5-5a^4b+10a^3b^2+5ab^4+b^5.
+\end{align*}
+For $r=2,4$ we obtain the same two forms up to sign in the order
+$F_1,F_0$ at $(b,-a)$, which preserves the absolute norm. Thus it suffices
+to exclude $|F_i(a,b)|=2$, and we may take $b\geq0$ by homogeneity.
+Each derivative in $a$ is at least $5b^4$, by completing squares.
+For $b=0$ the norm forces $|a|\geq2$. For $b=1$, evaluation at $a=-1,0$
+and monotonicity with successive gaps at least five exclude both signs.
+If $b\geq2$, evaluation at $-b,0$ gives $-b<a<0$. Then
+$|a^2+ab-b^2|\geq b^2$, so $b<2^{23}$.
+
+For completeness, the following rational certificates are those of
+\texttt{Golden.no\_big} in \cite{plus}.
+\[
+\begin{array}{c|rr|rr}
+i&L&H&r'&s\\ \hline
+0&2&7&-2&5\\
+0&8&707&-108&275\\
+0&708&8388608&-6049760&15404423\\
+1&2&12&-3&16\\
+1&13&2851&-50&269\\
+1&2852&8388608&-1078861&5804259
+\end{array}
+\]
+In every row $\gcd(r',s)=1$, $0<s\leq L^4$, $|F_i(r',s)|>2$ and
+$H|F_i(r',s)|\leq2s^4$, by integer substitution. If $L\leq b\leq H$,
+then $sa=br'$ would make $(a,b)$ a positive integral multiple of
+$(r',s)$, which is impossible. Otherwise $F_i(sa,sb)$ and $F_i(br',sb)$
+differ by at least $5s^4b^4$, whereas their absolute values are at most
+$2s^4b^4$ each, by homogeneity and the two row bounds. This contradiction
+finishes the quintic.
+
+\section{Finite certificates and conclusion}
+The following table lists residual scans. Each row uses $x,Y\geq2$,
+prime $p$, and both signs unless specified. The right column lists all
+surviving $(x,n,Y,p)$, with the sign preceding the tuple.
+\[
+\begin{array}{lll}
+\text{case}&\text{bound}&\text{survivors}\\ \hline
+p=2,\ n=7 & x<2^{28} & -(2,7,11,2)\\
+p=2,\ 9\leq n<320,\ n\text{ odd}&x^{17n}\leq2^{1980}n^{350}&\varnothing\\
+p=3,\ n=5,8&x^n\leq2^{130}n^{25}&-(2,5,3,3)\\
+p=3,\ 6\leq n<180,\ n\ne8&x^{2n}\leq2^{130}n^{25}&\varnothing\\
+p\geq5,\ 6\leq n<100&x^n\leq2^{41}n^8&\varnothing\\
+p\geq7,\ n=3,5&Y^{2p}\leq2^{130}n^{25}&+(5,3,2,7)\\
+p=5,\ n=3&Y<2^{34}&\varnothing\\
+p\geq11,\ n=2,\ \eps=1&Y^p<2^{125}&\varnothing
+\end{array}
+\]
+For the first row the plus certificate only requires $x<2^{26}$ by the
+stronger bound proved above. The final row only needs odd $Y\geq3$.
+In the fifth row $Y^p\leq2^{41}99^8+99<2^{95}$, so $p<96$.
+The last row requires $p<125$. The inequalities allow the following
+simple exact specification of the computation. In an $x$-scan put
+$(a,e,h,d)=(x,n,\eps n,p)$, and in a $Y$-scan put
+$(a,e,h,d)=(Y,p,-\eps n,n)$. For each choice of exponents and sign,
+let $B$ be the least excluded base in the indicated bound.
+\begin{verbatim}
+for a = 2,...,B-1:
+    T = a^e + h
+    if T < 2^d: continue
+    if some residue test excludes T: continue
+    b = largest integer with b^d <= T       (integer bisection)
+    if b^d == T: report (a,b) with the exponents and sign
+\end{verbatim}
+Here the powers denote integer exponentiation. To implement a residue
+test choose any modulus $q$ and form the set $R_q=\{j^d\bmod q:0\leq
+j<q\}$. A test excludes $T$ exactly when $T\bmod q\notin R_q$.
+One may perform the tests before forming $T$ by modular powering. For
+large ranges, build a wheel starting with modulus 1 and residue 0.
+For a new coprime modulus $q$, lift each retained residue $r$ modulo $D$
+to $r+jD$, $0\leq j<q$, and retain it precisely when its shifted power
+passes the test modulo $q$. Replace $D$ by $qD$. The retained classes
+cover every possible base by induction. This allows enumeration by
+progressions instead of traversing the full interval.
+
+The computational evidence for the table comes from the archived Lean
+certificates. The displayed specification describes a way to repeat the
+calculation. The
+\texttt{Finite} modules check powers at the first excluded bases and
+membership of every power residue in the packed masks. The
+\texttt{WheelsA}, \texttt{WheelsB}, \texttt{WheelsC} (minus) and
+\texttt{Wheels} (plus) modules cover the largest individual intervals.
+In particular $(n,p)=(5,3),(8,3),(3,5)$ use upper cutoffs
+$2^{38},2^{26},2^{34}$ on $x,x,Y$, respectively. The two entry files
+\cite{minus,plus} match these bounds to the exclusion theorems. For
+$(6,3)$ with the minus sign the gap between consecutive cubes at $x^2$
+already exceeds six.
+
+\begin{proof}[Conclusion of the proof of Theorem~\ref{th:main}]
+The square case is covered by the even-exponent argument, the cubic
+and quintic exceptions, and the first two rows of the table. For odd
+$p$ the shift two gives $(5,2,3,3)$ with the plus sign and no minus
+solution. The shift four and the equal-exponent cases are excluded.
+The remaining six rows exhaust all other possibilities by
+Sections~\ref{sec:six} and~\ref{sec:four}. All surviving $Y$ are in
+$\{2,3,11\}$, completing the prime-divisor reduction.
+\end{proof}
+
+\section{Evidence, credits and scope}
+The two declarations are \texttt{Conjectures.\allowbreak Oeis.A232616Conjecture2}
+and \texttt{Conjectures.\allowbreak Oeis.A232616Conjecture3}. Their Goldbach
+records report verified proofs under Lean 4.36.0. The corresponding
+merge times on 19 December 2026 are 11:44:25 UTC and 10:14:22 UTC.
+In the collection checkout the commands for isolated type and axiom
+checks are
+\begin{verbatim}
+python3 audit.py --lean --task L-oeis-a232616-conjecture-2
+python3 audit.py --lean --task L-oeis-a232616-conjecture-3
+\end{verbatim}
+We do not claim a fresh full replay, priority, or external peer review.
+
+\section*{Acknowledgements and AI disclosure}
+We thank Zhi-Wei Sun, The Formal Conjectures Authors, the Catalan cousins
+project, and the Lean, Mathlib and Goldbach contributors. The recorded
+minus submission is by \texttt{@nero-oss} with \texttt{gemini-4-neon},
+and the plus submission by \texttt{@quietsmile} with
+\texttt{gpt-6.3-astra}. Source comments credit the companion candidate
+by Codex (acct2), \texttt{@zhilizeng6648} for the TwoStepPowers and
+Lebesgue--Nagell methods, \texttt{@socool1345} for the Beal development
+based on OpenAI/math, and the contributors to the Catalan rate estimates,
+\texttt{FctCube9.QuadSplit} and the \texttt{Anon16Fermat} golden-ratio
+calculations. An AI assistant prepared this exposition from the Lean
+sources. Model names refer to the submitted metadata.
+
+\begin{thebibliography}{9}
+\bibitem{sun} Z.-W. Sun, OEIS A232616, 26 November 2013, comments,
+part (ii). \url{https://oeis.org/A232616}.
+\bibitem{inputs} OpenAI, \href{https://github.com/openai/math}{Mathematical manuscripts and Lean sources}.
+Goldbach contributors, \href{https://github.com/OurGoldbachProofs/zhi-wei-sun-conjectures/tree/c75c9a9ee98d97cd0dc6fc2a15588d8ff688dae5/Conjectures/Erdos}{archived Beal and Catalan dependencies}.
+\bibitem{ln} Goldbach contributors,
+\href{https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/07f15cafee1a22092d8b8d2ecd15dc860945b414/lean/Conjectures/MathEncyclopedia/LebesgueNagellOddPrime.lean}{LebesgueNagellOddPrime, Lean theorem and dependencies}.
+\bibitem{minus} Goldbach contributors,
+\href{https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/c1b7d707694e987bb541f7469abbe75f8728a503/lean/Conjectures/Oeis/A232616Conjecture2.lean}{Minus entry},
+\href{https://github.com/CGandGameEngineLearner/goldbach-proofs/tree/c1b7d707694e987bb541f7469abbe75f8728a503/lean/Conjectures/Oeis/A232616Conjecture2}{supporting lemmas and certificates},
+\href{https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/12665}{PR 12665},
+\href{https://www.goldbach.tech/api/v1/tasks/L-oeis-a232616-conjecture-2}{task record}.
+\bibitem{plus} Goldbach contributors,
+\href{https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/ccc5107f062e9cdd572e948d27102b80ff5b26b3/lean/Conjectures/Oeis/A232616Conjecture3.lean}{Plus entry},
+\href{https://github.com/CGandGameEngineLearner/goldbach-proofs/tree/ccc5107f062e9cdd572e948d27102b80ff5b26b3/lean/Conjectures/Oeis/A232616Conjecture3}{supporting lemmas and certificates},
+\href{https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/12648}{PR 12648},
+\href{https://www.goldbach.tech/api/v1/tasks/L-oeis-a232616-conjecture-3}{task record}.
+\end{thebibliography}
+\end{document}

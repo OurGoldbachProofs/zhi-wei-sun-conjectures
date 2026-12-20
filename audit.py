@@ -31,14 +31,17 @@ def verify():
         statement = r['statement']
         require(hashlib.sha256(statement.encode()).hexdigest() == r['statement_sha256'], r['id'])
         source = (ROOT / path).read_text(encoding='utf8')
-        require(''.join(statement.split()) in ''.join(source.split()), r['id'])
+        neg = '¬ ' if r['status'] == 'refuted' else ''
+        header = f"theorem {r['decl_name']} : {neg}({statement}) :="
+        require(''.join(header.split()) in ''.join(source.split()), r['id'])
     print(f'Checked {len(hashes)} files and {len(rows)} task records.', flush=True)
     return rows
 
 
-def replay(r):
+def replay(r, built=False):
     # Keep independent submissions in separate environments to avoid name clashes.
-    subprocess.run(['lake', 'build', r['module']], cwd=ROOT, check=True)
+    if not built:
+        subprocess.run(['lake', 'build', r['module']], cwd=ROOT, check=True)
     neg = '¬ ' if r['status'] == 'refuted' else ''
     decl = r['decl_name']
     code = (f"import {r['module']}\n#check {decl}\n#print axioms {decl}\n"
@@ -48,7 +51,8 @@ def replay(r):
     with tempfile.TemporaryDirectory(dir=ROOT) as tmp:
         file = Path(tmp) / 'Audit.lean'
         file.write_text(code, encoding='utf8')
-        out = subprocess.run(['lake', 'env', 'lean', str(file)], cwd=ROOT,
+        command = ['lean'] if built else ['lake', 'env', 'lean']
+        out = subprocess.run([*command, str(file)], cwd=ROOT,
                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding='utf8')
         print(out.stdout, flush=True)
         out.check_returncode()
@@ -61,12 +65,15 @@ def replay(r):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--lean', action='store_true')
+    parser.add_argument('--built', action='store_true',
+                        help='after lake build, run via lake env python3 audit.py --built')
     parser.add_argument('--task', help='one complete Goldbach task ID')
     args = parser.parse_args()
     rows = verify()
     if args.task:
         rows = [r for r in rows if r['id'] == args.task]
         require(rows, args.task)
-    if args.lean:
+    if args.lean or args.built:
         for row in rows:
-            replay(row)
+            replay(row, args.built)
+            print('PASS', row['id'], flush=True)

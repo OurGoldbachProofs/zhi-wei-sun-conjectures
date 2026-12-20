@@ -1,0 +1,398 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\NN}{\mathbb N_0}
+\newcommand{\ZZ}{\mathbb Z}
+\newcommand{\F}{\mathbb F}
+\newcommand{\up}{\mathcal U}
+\newcommand{\nr}{\operatorname{nr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\src}[2]{\href{https://github.com/OurGoldbachProofs/zhi-wei-sun-conjectures/blob/608c63b429372fc278c65ae149410c16f91d268d/Conjectures/Oeis/A240088/#1.lean}{\texttt{#2}}}
+\title{Representing every nonnegative integer by a triangular number, a square and an ordinary pentagonal number}
+\author{OurGoldbachProofs}
+\date{}
+\hypersetup{pdfauthor={OurGoldbachProofs},pdftitle={Zhi-Wei Sun conjectures -- OEIS A240088}}
+\begin{document}
+\setlength{\emergencystretch}{4em}
+\maketitle
+\begin{abstract}
+We present the proof contributed by \texttt{@quietsmile} for the representation problem OEIS A240088. Failure of representation confines the integral points of a ternary ellipsoid to a cone. Rotations of denominator three then encode its oriented points by words whose growth is bounded using a finite certificate. In the opposite direction quaternion transport gives two distinct points for each small split prime. An explicit Dirichlet character estimate forces more such primes than the word bound permits. A second certificate handles the initial range. We state the analytic inputs separately, including the imported Dirichlet zero theorem used in the Lean development, and give verification rules for the finite data.
+\end{abstract}
+
+\section{Statement and scope}
+Write $\NN=\{0,1,2,\ldots\}$ and put $T_i=i(i+1)/2$ and $P_k=k(3k-1)/2$. The question recorded in \cite{oeis} is the $(p_3,p_4,p_5)$ case of Sun's Conjecture 1.1 \cite{sun}. Negative indices for $P_k$ would introduce a second family of pentagonal numbers. The direction of an inequality below enforces the ordinary convention $k\ge0$.
+
+\begin{theorem}\label{main}
+With the Dirichlet $L$-function input and the explicit estimates stated in Section~\ref{analytic}, every $n\in\NN$ has a representation
+\begin{equation}\label{rep}
+ n=T_i+j^2+P_k,\qquad i,j,k\in\NN.
+\end{equation}
+The range $0\le n<100\,100\,000\,000$ uses only the arithmetic and finite certificates below.
+\end{theorem}
+
+The formal statement in \cite{proof} has no hypothesis on zeros. The project supplies the zero theorem as an imported result \cite{grh}. In this exposition we take it as an external theorem, so the mathematical argument also reads as a proof conditional on Dirichlet GRH for readers wishing to separate that dependency. The two computational certificates are specified in Sections~\ref{words} and~\ref{finite}. Their data are in the versioned source \cite{archive}. The numerical verification to $10^{10}$ recorded in \cite{oeis} is not required.
+
+\section{A cone forced by a missing representation}
+Set $N=6n+1$, $D=\diag(1,3,6)$ and $Q(x,b,y)=x^2+3b^2+6y^2$. A point will mean an integral column $v=(x,b,y)^t$ with $Q(v)=N$ and $x\equiv1\pmod3$. We use the notation $R(n)$ for the existence of \eqref{rep}.
+
+\begin{lemma}\label{orientation}
+The assertion $R(n)$ is equivalent to the existence of a solution of $Q(x,b,y)=N$ with $x\equiv2\pmod3$ and $x+3b\ge-1$. Thus, if $R(n)$ fails, every point satisfies
+\begin{equation}\label{cone}
+ x>3|b|+1.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Multiplication by $24$ and completion of squares turn \eqref{rep} into
+\[
+ (6k-1)^2+3(2i+1)^2+24j^2=4N.
+\]
+Choose $v=\pm(2i+1)$ congruent to $6k-1$ modulo $4$, then set $b=(6k-1-v)/4$, $x=v+b$, $y=j$. The identity
+\[
+ (x+3b)^2+3(x-b)^2+24y^2=4Q(x,b,y)
+\]
+gives the required solution. Conversely $x$ and $b$ have opposite parity. Hence $|x-b|=2i+1$ and $x+3b=6k-1$ for nonnegative $i,k$ by the sign and residue assumptions. Take $j=|y|$. Applying this to $(-x,|b|,y)$ for a point proves \eqref{cone}.
+\end{proof}
+
+\subsection{Seeds and square factors}
+We give details of the auxiliary representations used by \src{Reduction}{Reduction}, \src{Cone}{Cone} and \src{SquareFactors}{SquareFactors}. For every positive odd $m$, Legendre's three-square theorem applied to $2m\equiv2\pmod4$ gives two odd coordinates and an even one. Taking the half-sum and half-difference of the two odd coordinates and halving the even one gives
+\begin{equation}\label{seed}
+ m=r^2+s^2+2t^2.
+\end{equation}
+When $m\equiv1\pmod3$, at least one of $r,s$ is prime to $3$. Leave it in the first coordinate. For the remaining pair $a,c$ we have $3\mid a^2+2c^2$. Change the sign of $c$ so $a=c+3y$. Then
+\begin{equation}\label{binary}
+ a^2+2c^2=3(c+y)^2+6y^2.
+\end{equation}
+This proves existence of a point for $m=N$, after adjusting the first sign.
+
+Any positive value of $a^2+2c^2$ has a representation in which $a,c$ are not both divisible by $3$. Indeed, when both are divisible by $3$, divide out $9$, apply induction to obtain a pair $(a',c')$ and restore the norm by taking $(a'\pm4c',c'\mp2a')$. At least one first coordinate is a unit modulo $3$. In particular, for a positive norm divisible by $3$, both resulting coordinates are units modulo $3$.
+
+If $m>1$ is odd, we may require $r\ne0$ and $s^2+2t^2>0$ in \eqref{seed}. For nonsquares this follows immediately by swapping $r,s$ if necessary. For $m=h^2$ use induction on $h$, writing $h=a^2+c^2+2e^2$ with $a\ne0$ and $c^2+2e^2>0$. Take $(r,s,t)=(2a^2-h,2ac,2ae)$, whose first coordinate is odd. When $m\equiv1\pmod3$ we may now choose a first unit modulo $3$ and make the remaining positive binary norm primitive at $3$ as above. This gives $3\nmid rst$. Arrange $r^2\le s^2$. The two squares have opposite parity and are both $1$ modulo $3$, so $s^2-r^2\ge3$. Using \eqref{binary} yields
+\begin{equation}\label{smallfirst}
+ m=Q(x,b,y),\qquad 2x^2+5\le m\qquad(m>1,\ m\equiv1\pmod6).
+\end{equation}
+
+\begin{lemma}\label{sf}
+If $R(n)$ fails, then $N$ is squarefree.
+\end{lemma}
+\begin{proof}
+We first show that every $d>1$ coprime to $6$ admits
+\begin{equation}\label{mult}
+ d=r^2+2s^2+3u^2+6v^2,\qquad 2(r^2+2s^2)<d.
+\end{equation}
+For $d\equiv1\pmod3$ apply \eqref{smallfirst} with $s=0$. If $d\equiv 11\pmod{12}$, take $(0,1,1,1)$ for $11$. Otherwise in this class write $d=9+2m$, so $m>1$ and $m\equiv1\pmod6$. For the solution of \eqref{smallfirst}, take $(3,x,2y,b)$, noting $18+4x^2\le 8+2m<d$.
+
+For $d\equiv5\pmod{12}$, the three-square theorem gives $d=A^2+B^2+C^2$ with $C$ odd and $A,B$ even. Thus $2d=(A+B)^2+(A-B)^2+2C^2$. As $2d\equiv1\pmod3$, keep a first unit modulo $3$ and make the remaining binary norm primitive at $3$. We obtain $2d=a^2+c^2+2e^2$ with $a,c$ both even, $3\nmid ace$ and $a^2\le c^2$. Write $c^2+2e^2=3b^2+6y^2$ as in \eqref{binary}, where $b$ is even. Now $(0,a/2,y,b/2)$ works since $a^2<d$.
+
+Suppose $N=d^2 M$ with such a $d$. Then $M\equiv1\pmod6$. Take $Q(X,B,Y)=M$ with $dX\equiv1\pmod3$. The point $(dX,dB,dY)$ gives $X>0$. With the parameters of \eqref{mult} put $A=r^2+2s^2-3u^2-6v^2$ and
+\[
+ H=\begin{pmatrix}
+ A&12sv-6ru&12su+12rv\\
+ 4sv+2ru&r^2-2s^2+6v^2-3u^2&12vu-4rs\\
+ 2su-2rv&6vu+2rs&r^2-2s^2-6v^2+3u^2
+ \end{pmatrix}.
+\]
+Expansion gives $H^tDH=d^2D$ and its first row is $(d,0,0)$ modulo $3$. Thus $H(X,B,Y)^t$ and $H(X,-B,-Y)^t$ are points. Their first coordinates sum to $2AX<0$, contrary to \eqref{cone}.
+\end{proof}
+
+\section{Three integral moves}
+Assume from now on that $R(n)$ fails, so $N>1$. Introduce the three numerator matrices
+\[
+ Z=\begin{pmatrix}3&0&0\\0&1&4\\0&-2&1\end{pmatrix},\quad
+ F=\begin{pmatrix}3&0&0\\0&-1&-4\\0&2&-1\end{pmatrix},\quad
+ U=\begin{pmatrix}0&-3&6\\1&-2&-2\\1&1&1\end{pmatrix}.
+\]
+Each move sends $v$ to $Mv/3$ and preserves $Q$. If $b+y\equiv0\pmod3$ then $Z,F$ give integral points. If $x+b+y\equiv0\pmod3$ then $U$ gives a point, since its first coordinate is $2y-b\equiv x\pmod3$. Applying \eqref{cone} to this last point yields
+\begin{equation}\label{rot}
+ x+1<b+4y,\qquad y>0.
+\end{equation}
+
+In fact $y\ne0$ at every point. To see this, $b^2+2y^2>0$ by Lemma~\ref{sf}. Make the binary pair primitive at $3$ and choose signs giving $x+b'+y'\equiv0\pmod3$, possible since at least one entry is a unit. By \eqref{rot},
+\[
+ x^2<(b'+4y')^2\le9((b')^2+2(y')^2)=9(b^2+2y^2).
+\]
+For $y=0$ this contradicts \eqref{cone}.
+
+Let $\up$ consist of the points with $y>0$. It is nonempty and finite. At $v\in\up$, $b+y\equiv1\pmod3$ is impossible by applying \eqref{rot} to $(x,-b,-y)$. Thus precisely one of the following alternatives holds:
+\begin{align}
+ b+y&\equiv0\pmod3,\quad b+4y+1<x &&\text{(apply $Z$ or $F$)},\label{Zrule}\\
+ x+b+y&\equiv0\pmod3,\quad x+1<b+4y &&\text{(apply $U$)}.\label{Urule}
+\end{align}
+The first inequality follows from \eqref{cone} after $Z$. There is always a successor in $\up$, by choosing the sign of the last coordinate using $Z,F$, or since $(x+b+y)/3>0$ in the second alternative.
+
+\section{An upper bound by itineraries}\label{words}
+Record the moves of a path in $\up$ in chronological order. We first explain why sufficiently many successive moves determine the starting point.
+
+\begin{lemma}\label{sep}
+If $N<3^{l+1}$, no two distinct points of $\up$ admit the same word of length $l$.
+\end{lemma}
+\begin{proof}
+Let $r$ be the last row of the numerator product $M_l\cdots M_1$ and set $D^*(r)=6r_1^2+2r_2^2+r_3^2$. For each of the three matrices, $D^*(rM)=9D^*(r)$. Right multiplication also preserves the simultaneous conditions $3\nmid r_3$ and $3\nmid r_2+r_3$, as direct reduction shows. Starting with $(0,0,1)$ gives $D^*(r)=3^{2l}$ and $3\nmid r_3$. If $v,w$ follow this word then $r v\equiv r w\equiv0\pmod{3^l}$. For $c=v\times w$ we obtain $r_3 c\equiv c_3 r^t\pmod{3^l}$ by eliminating the third coordinates, hence $3^l\mid D^*(c)$.
+
+Write $I=v^tDw$. The Gram identity gives
+\[
+ (N-I)(N+I)=3D^*(c).
+\]
+Now $I\equiv1\pmod3$, so $3^{l+1}\mid N-I$. By \eqref{cone} and positivity of the last coordinates $I>0$, and $2(N-I)=Q(v-w)\ge0$. The size restriction forces $I=N$ and $v=w$.
+\end{proof}
+
+\begin{proposition}\label{graph}
+For every $k\ge0$ such that $N<3^{25+k}$ one has
+\[ |\up|\le1393(3/2)^k. \]
+\end{proposition}
+\begin{proof}
+Here we use the finite table \texttt{automaton} in \src{PathBound}{PathBound}, lines 11--133. We specify its verification so that the calculation uses only small matrices, lists and integer arithmetic. Let $d=(0,0,-1)$, $s_Z=s_F=(-1,1,4)$, $s_U=-s_Z$. For a word $w$ form an ordered list of rows by
+\[
+ B(\varnothing)=[d],\qquad B(tw)=[d,s_t]\mathbin{+\!+}[rM_t:r\in B(w)].
+\]
+Here $M_t$ is the numerator for the letter $t$, and $+\!+$ denotes concatenation. Prepend the two rows $(-1,3,0)$ and $(-1,-3,0)$ to $B(w)$ to obtain $C(w)$. Every row of $C(w)$ has strictly negative value on any initial point admitting $w$, by \eqref{cone}--\eqref{Urule} and positivity of the denominators.
+
+The 121 records are indexed from zero. Each gives a history $h$, a vector of 25 nonnegative capacities $c_0,\ldots,c_{24}$ and three transition records in order $U,Z,F$. For each letter $t$ check the following rules on $w=ht$.
+\begin{itemize}
+\item For \texttt{go} $i$, the destination exists and its history is a suffix of $w$.
+\item For \texttt{cut}, the supplied list of pairs $(i,m)$ is nonempty and $\sum(i,m)^* = 0$, where $(i,m)^*=(m+1)C(w)_i$ with zero-based indices and default row $d$ for an out-of-range index. This excludes $w$ by strict negativity.
+\end{itemize}
+Let $A$ be the adjacency matrix counting all \texttt{go} transitions with multiplicity. With $c_j$ now viewed as columns indexed by the states, the remaining checks are
+\[
+ c_0\ge\mathbf1,\qquad Ac_j\le c_{j+1}\quad(0\le j<24),\qquad 2Ac_{24}\le3c_{24}.
+\]
+These tests are the predicate \texttt{GoodGraph} in \src{Words}{Words}. The table passes by kernel evaluation in \texttt{checked\_graph}. The initial history is empty and its last capacity is $1393$. For example, the first nonempty history $F$ rejects $FU$ using the rows with indices $6,5,2,0$ and coefficients $1,5,45,12$.
+
+The suffix rule shows inductively that every actual path is read by this graph. Its history after each step is a suffix of the word read to that point, so a rejected transition would give an impossible subword. The number of accepted words of length $24+k$ from each state is bounded by $A^{24+k}\mathbf1\le (3/2)^kc_{24}$. Apply Lemma~\ref{sep} to one such itinerary per point from the initial state.
+\end{proof}
+
+\section{A lower bound by quaternion transport}
+Call $p$ split if it is a prime with $p\nmid24N$ for which $-2N$ is a square modulo $p$. The two roots modulo $p$ are then distinct and nonzero. Work with the Hamilton quaternions with integer coefficients, conjugation $a\mapsto\bar a$ and multiplicative norm $\nr(a)=a\bar a$. Congruence of quaternions is coordinatewise. We identify pure quaternions with their three imaginary coordinates.
+
+\begin{lemma}\label{descent}
+Suppose $p$ is an odd prime, $p\mid\nr(A)$ and $p\nmid\operatorname{Re} A$. There is an integral quaternion $r$ with $\nr(r)=p$ and $rA\equiv0\pmod p$.
+\end{lemma}
+\begin{proof}
+Every $X$ with $XA\equiv0\pmod p$ has $p\mid\nr(X)$, by multiplying on the left by $\bar X$ and taking real parts. Reduce the components of $\bar A$ to least absolute residues modulo $p$. This gives one such $X$ with $0<\nr(X)\le(p-1)^2$. Choose one with minimal positive norm $dp$, so $d<p$. If $d>1$, reduce $X$ modulo $d$ to a least absolute residue $Y$. We have $0<\nr(Y)<d^2$. Indeed, zero would give $d^2\mid dp$, and equality in the upper bound would require all four components of $X$ to be odd multiples of $d/2$. In that case the sum of their squares would also be divisible by $d^2$, since four odd squares sum to $0$ modulo $4$.
+
+Now $X'=\bar Y X/d$ is integral since $\bar Y X\equiv\nr(X)\equiv0\pmod d$. As $p\nmid d$, it still satisfies $X'A\equiv0\pmod p$, whereas $0<\nr(X')=\nr(Y)\nr(X)/d^2<\nr(X)$. This proves $d=1$.
+\end{proof}
+
+\begin{lemma}\label{align}
+For $v=(x,b,y)^t$ define $E(v)=(x-b+2y,x+b-2y,-2b-2y)$, so $\nr(E(v))=2Q(v)$. For every integral pure quaternion $W$ of norm $2N$, there exist an integral quaternion $g$ of norm $1,2$ or $4$ and $v\in\up$ with $gW=E(v)g$.
+\end{lemma}
+\begin{proof}
+The coordinates of $W$ consist of two odd numbers and an even one, by reduction modulo $4$. Move the even one to the last position using conjugation by $1$, $1-\mathbf j$ or $1+\mathbf i$, where $\mathbf i,\mathbf j,\mathbf k$ are the Hamilton units. For example, the latter two rotations take $(a,b,c)$ to $(-c,b,a)$ and $(a,-c,b)$. Modulo $3$ exactly one coordinate vanishes, since $2N\equiv2$. By changing two signs if needed, arrange
+\[
+ a+b\equiv2,\qquad a-b-c\equiv0\pmod3.
+\]
+Indeed, according as the vanishing coordinate is first, second or third, the desired residues are $(0,2,1),(2,0,2),(1,1,0)$. The sign on the zero residue can ensure even parity of the changes. These sign changes are conjugations by norm-one units. The resulting vector is $E(v)$ with
+\[
+ v=\left(\frac{a+b}{2},\frac{b-a-2c}{6},\frac{a-b-c}{6}\right)^t.
+\]
+The parity and congruences make $v$ a point. Its last coordinate is nonzero. If negative, conjugation by $\mathbf i+\mathbf j$ exchanges $a,b$ and negates $c$, taking $(x,b,y)$ in the original coordinates to $(x,-b,-y)$. The product of the conjugating quaternions has the stated norm.
+\end{proof}
+
+\begin{proposition}\label{many}
+For any set $S$ of split primes with $p^2<N$ one has $2|S|\le|\up|$.
+\end{proposition}
+\begin{proof}
+Fix a pure integral quaternion $V$ of norm $M=2N$, using a seed and $E$. For each $p\in S$ and each root $t$ of $t^2\equiv-M\pmod p$, apply Lemma~\ref{descent} to $A=t+V$. Then $W=rV\bar r/p$ is integral since $r(t+V)\bar r$ and $rt\bar r$ are divisible by $p$. It is pure of norm $M$. Use Lemma~\ref{align} and set $z=gr$. The resulting point $v\in\up$ satisfies
+\[
+ zV=E(v)z,\qquad z(t+V)\equiv0\pmod p,\qquad \nr(z)=ep,\quad e\in\{1,2,4\}.
+\]
+Suppose a second choice $(q,u)$ gives the same point with multiplier $w$ of norm $fq$. Then $\bar w z$ commutes with $V$, hence its imaginary part is a rational multiple of $V$ by the cross-product formula. Since $M$ is squarefree by Lemma~\ref{sf} and oddness of $N$, the components of $V$ are relatively prime. Thus $\bar w z=a+bV$ for integers $a,b$, and
+\[
+ a^2+M b^2=efpq.
+\]
+When $4$ divides the right side, $M\equiv2\pmod4$ forces $a,b$ even. Cancel factors of $4$ until the right side is $pq$ or $2pq$, both less than $M$. This forces $b=0$. Therefore $p=q$ by the odd prime valuations, and $a=pc$ with $c^2=ef$, $p\nmid c$. Multiplication on the left by $w$ gives $fz=cw$. Reducing modulo $p$ now gives $w(t-u)\equiv0$. Since $\nr(w)=fp$ with $p\nmid f$, the coordinates of $w$ cannot all vanish modulo $p$. Thus $t\equiv u\pmod p$, establishing injectivity. See \src{Quaternions}{Quaternions} and \src{Transport}{Transport} for the formal descent and comparison.
+\end{proof}
+
+\section{The analytic input and a split-prime estimate}\label{analytic}
+Put $X=3\sqrt N/5$, $Y=e^{1/2}X$ and assume $X\ge460000$. Then $Y<\sqrt N$. On odd arguments take the Jacobi symbol $(-2N/\cdot)$ and set its value on even arguments to zero. Quadratic reciprocity makes this a character modulo $8N$, nonprincipal because its value at $4N+1$ is $-1$. Indeed $4N+1\equiv5\pmod8$ and $(N/(4N+1))=1$. Let $\chi$ be the primitive character inducing it and $q$ its conductor. Thus $2\le q\le8N\le23X^2$.
+
+\subsection{Explicit inputs}
+Let $\delta=1/2$ and
+\[
+ \Phi(t)=\begin{cases}
+ 1&t\le-\delta,\\
+ 1-(t+\delta)^2/(2\delta^2)&-\delta<t\le0,\\
+ (\delta-t)^2/(2\delta^2)&0<t<\delta,\\
+ 0&t\ge\delta.
+ \end{cases}\qquad
+ K(s)=\left(\frac{e^{\delta s/2}-e^{-\delta s/2}}{\delta s}\right)^2.
+\]
+We use $W(a)=\Lambda(a)\Phi(\log(a/X))$, $L=\log X$, and $T(\chi)=\sum_{1\le a\le Y}W(a)\chi(a)$. The following are the inputs from the cited Lean library, with nontrivial zeros $\rho$ counted with analytic multiplicity and $Z(H)$ denoting their number for $|\Im\rho|\le H$. Bounds with real cutoffs include the endpoint.
+\begin{enumerate}
+\item The Dirichlet zero theorem \cite{grh} places every zero in $0<\Re\rho<1$ on $\Re\rho=1/2$. Together with nonvanishing in $\Re s\ge1$ away from the principal pole, this supplies the zero-free input of the smoothed explicit formula.
+\item For $H=2,12$ we use the upper side of the count in \cite{count},
+\[
+ Z(H)\le \frac H\pi\log\frac{qH}{2\pi e}+0.35\log(qH)+6.5.
+\]
+\item The smoothed explicit formula \cite{explicit} at height $12$ gives
+\begin{align*}
+ \left|T(\chi)+\sum_{|\Im\rho|\le12}\frac{X^\rho K(\rho)}{\rho}\right|
+ &\le\frac{32\sqrt X e^{1/4}(\log(12q)+6)}{\delta^2\cdot12^2}
+ +16(\log(qX/\delta)+4)^2.
+\end{align*}
+\item Write $\psi(t)=\sum_{a\le t}\Lambda(a)$ and $\theta(t)=\sum_{p\le t}\log p$. We use $\psi(t)\ge0.69(t-1)$ for $t\ge8$ from Mathlib's \texttt{Chebyshev.psi\_ge\_of\_seven\_le} and \cite{powers} for
+\[
+ \psi(Y)-\theta(Y)\le(\log4)\sqrt Y+2Y^{1/3}\log Y.
+\]
+\end{enumerate}
+
+\begin{lemma}\label{split}
+For $S=\{p\le Y:p\text{ split}\}$ one has $0.09X\le 2|S|\log Y$.
+\end{lemma}
+\begin{proof}
+The expression inside the square in $K$ is the average of $e^{ts}$ over $[-\delta/2,\delta/2]$. Thus $|K(\rho)|\le e^{1/4}<1.3$. We have $\log(2q)\le2L+4$ and $\log(12q)\le2L+6$. Using $H\le 2\pi e$ and $\pi>3$ in the count gives
+\[
+ Z(2)\le2.1L+11,\qquad Z(12)\le9L+25.
+\]
+Each $|\rho|$ is at least $1/2$, and above height $2$ it exceeds $2$. Thus the absolute zero contribution is at most
+\[
+ \sqrt X\big(0.65 Z(12)+1.95 Z(2)\big)\le (10L+39)\sqrt X.
+\]
+The right side of the explicit formula is bounded by $(3L+15)\sqrt X+16(3L+8)^2$. Consequently
+\begin{equation}\label{twist}
+ |T(\chi)|\le (13L+54)\sqrt X+16(3L+8)^2\le0.43X.
+\end{equation}
+For the last inequality use $\sqrt X\ge670$ and $L/\sqrt X\le1/50$, the latter by monotonicity for $X\ge460000$ and $\log460000<13.1$. Explicitly $13/50+54/670+16(3/50+8/670)^2<0.43$.
+
+Since $e^{1/2}<5/3$, the cutoff is one up to $3X/5$ and at least $1/2$ up to $X$. Hence
+\[
+ \sum_{a\le Y}W(a)\ge\tfrac12(\psi(X)+\psi(3X/5))\ge0.55X.
+\]
+Adding the real part of the twisted sum gives mass at least $0.12X$ for $W(a)(1+\Re\chi(a))$. For primes away from $24N$ the weight vanishes unless $p$ is split. Proper prime powers cost at most $2(\psi(Y)-\theta(Y))\le0.02X$, since $\sqrt Y\le1.3\sqrt X$, $Y^{1/3}\le\sqrt Y/8$, and $\log Y\le0.021\sqrt X$. The primes dividing $24N$ cost at most $2\log(24N)\le0.002X$ by $24N\le67X^2$. Each remaining prime contributes at most $2\log Y$. The remaining mass is at least $0.098X$, proving the weaker stated bound. These numerical estimates are recorded in \src{Smoothing}{Smoothing} and \src{Primes}{Primes}.
+\end{proof}
+
+\subsection{Comparison for large arguments}
+If $n\ge100\,100\,000\,000$, then $N\ge600\,600\,000\,000$, so $X\ge460000$. Choose $k\ge0$ with $3^{24+k}\le N<3^{25+k}$. Then
+\[
+ X\ge318000(1.7)^k,\qquad \log Y\le15+k,
+\]
+by $1.7<\sqrt3$ and $Y<\sqrt N$. Propositions~\ref{graph} and~\ref{many} and Lemma~\ref{split} imply
+\[
+ 28620(1.7)^k\le 2|S|\log Y\le1393(1.5)^k(15+k)\le20895(1.7)^k.
+\]
+The last step follows by induction since $1.5(16+k)\le1.7(15+k)$. This is impossible.
+
+\section{A certificate for the initial interval}\label{finite}
+The argument here uses no estimates for primes. We show how the point restrictions force simultaneous quadratic nonresidue conditions. The small number of candidates surviving the first four conditions makes a periodic bit sieve practical.
+
+\subsection{Selecting a point in one of three sectors}
+Call a point middle if
+\begin{equation}\label{middle}
+ b>0,\qquad x+1<b+4y,\qquad 4y+1<x+b,\qquad b\equiv y\equiv1\pmod3.
+\end{equation}
+First there is a point with $3\mid b+y$. Otherwise, changing signs independently shows that exactly one of $b,y$ is zero modulo $3$ at each point. If $3\mid y$, choosing the sign of $b$ that makes $3\mid x+b+y$ would allow both signs of $y$ in \eqref{rot}, which is impossible. Hence $3\mid b$ everywhere. If $3^a\mid b$ at every point, choose $y\equiv2\pmod3$ by a sign change and apply $U$ to both signs of $b$. Their middle coordinates differ by $4b/3$, proving $3^{a+1}\mid b$ everywhere. Thus all middle coordinates are zero. Applying $U$ again would imply $x=2y$, contradicting $x+b$ odd.
+
+At the point just obtained the positive binary norm $b^2+2y^2$ is divisible by $3$. Make the pair primitive at $3$ and choose both residues to be $1$. Apply \eqref{rot} and then \eqref{cone} to the $Z$ move from $(x,b,-y)$. These yield the two strict inequalities in \eqref{middle}, which imply $b>0$. Conversely a point satisfying just $x\le b+4y$ and $4y\le x+b$ is middle. Indeed $y>0$ follows from the cone, and applying \eqref{Zrule}--\eqref{Urule} to both signs of $b$ gives $b+y\equiv2$ and $-b+y\equiv0$ modulo $3$ and the strict inequalities.
+
+Write $J=\diag(1,-1,1)$. For a middle point $v$, the following two maps give points:
+\begin{align*}
+ Bv&=ZJv/3=(x,(4y-b)/3,(y+2b)/3)^t,\\
+ Cv&=JU^2v/9=\big((x+4b+4y)/3,(4x+b-8y)/9,(2x-4b+5y)/9\big)^t.
+\end{align*}
+For the second $U$ move, the first image has last coordinate $(x+b+y)/3>0$ and its second coordinate plus four times its third exceeds its first by $(5x+5b-4y)/3>0$. Substitution in the preceding characterization shows that $Bv$ is middle if $3x\le7b+8y$, and $Cv$ is middle if $x+16y\le29b$.
+
+Some middle point must therefore satisfy
+\begin{equation}\label{sector}
+ 3x>7b+8y\quad\text{or}\quad x+16y>29b.
+\end{equation}
+Indeed, if neither held anywhere, both maps would preserve the middle points. For each linear form $f=x-4b$ or $b-y$, expansion gives
+\[
+ 27\big(f(BCv)+f(CBv)\big)=-46 f(v).
+\]
+By induction every $f(v)$ would be divisible by every power of $3$. Then $x=4b$ and $y=b$, forcing $N=25b^2$ in contradiction to Lemma~\ref{sf}.
+
+For a point satisfying \eqref{middle} and \eqref{sector}, the following table lists generators of a closed cone containing it. Cases are labeled by which inequalities in \eqref{sector} hold. A triple denotes a column vector.
+\[
+\begin{array}{c|l}
+\text{second only (up)}&(10,2,3),(18,2,5),(43,7,10)\\
+\text{both}&(43,7,10),(18,2,5),(4,0,1),(33,5,7)\\
+\text{first only (back)}&(43,7,10),(33,5,7),(5,1,1)
+\end{array}
+\]
+To verify containment, take the section $x=1$ after using homogeneity, and write $u=b/x$, $w=4y/x$. The strip is $1-u\le w\le1+u$. Intersect with the indicated closed sides of $7u+2w=3$ and $29u-4w=1$. Its vertices are exactly the normalized columns in the respective row. In particular any linear inequality valid on these generators holds on the chosen point.
+
+\subsection{Excluding planes modulo small primes}
+Let $\mathcal P$ be all primes from $5$ to $113$ inclusive, together with $127,131,157,163,191$, and let $\mathcal E=\{67,73,127,191\}$. We claim that for each $p\in\mathcal P$ a counterexample must satisfy
+\begin{equation}\label{excluded}
+ -2N\text{ is a nonsquare in }\F_p\quad\text{or}\quad p\in\mathcal E\text{ and }p\mid N.
+\end{equation}
+Here zero counts as a square. We give the finite verification of this claim, including how to interpret the data in \src{DataA}{DataA}, \src{DataB}{DataB} and \src{DataC}{DataC}.
+
+In each sector form nine matrices $S$, each a product of the numerator matrices in Section 3 with an optional initial $J$. For indices $0,1,2$ take the prefixes of lengths $3,2,1$, respectively, of the backward word applied to $Jv$. Index $3$ is the identity. For indices $4$ through $8$ take the prefixes of lengths $1$ through $5$ of the forward word applied to $v$. The words are chronological.
+\[
+ \begin{array}{c|cc}
+ &\text{backward}&\text{forward}\\ \hline
+ \text{up}&ZUU&UUUUU\\
+ \text{both}&ZFZ&UUUUU\\
+ \text{back}&ZFZ&UUZUU
+ \end{array}
+\]
+For each prefix before an indicated letter $t$, let $S_0$ be its product, including $J$ if applicable. On every listed generator $g$ one checks $dS_0g\le0$ and $s_t S_0g\le0$, using the rows of Section~\ref{words}. These tests consist of matrix multiplication on the ten displayed generators with their indicated words. They show by induction that $Sv/3^l$ is a point for every prefix of length $l$. In fact, at a point the last coordinate cannot be zero, and the two sides of the move test are strict by \eqref{Zrule}--\eqref{Urule}. A last coordinate of either sign is allowed after the final letter.
+
+For each prime and sector the table gives three integer rows $A,B',C'$ and a scalar $h$ nonzero modulo $p$. With $r(t)=At^2+B't+C'$ we check
+\begin{equation}\label{chart}
+ (B'v)^2-4(Av)(C'v)\equiv-2h^2Q(v)\pmod p
+\end{equation}
+as an identity of quadratic forms, by testing the three standard basis vectors and their three pairwise sums. For each of $r(0),\ldots,r(p-1)$, and also $A$ if $p\notin\mathcal E$, there is a witness $(S,H,k)$ where $H$ is a $3\times3$ integer matrix and $k$ an integer column. For the row $r$ in question the tests are
+\begin{align*}
+ H^tDH&=p^2D, & (1,0,0)H&\equiv(p,0,0)\pmod3,\\
+ HS&\equiv kr\pmod p, & (1,3,0)HSg&\le0\quad\text{for each generator }g.
+\end{align*}
+These suffice to exclude $rv\equiv0\pmod p$. Otherwise, writing $w=Sv/3^l$, we have $p\mid Hw$ coordinatewise as $p\ne3$. Then $Hw/p$ is a point with first coordinate plus three times its second nonpositive, contrary to \eqref{cone}.
+
+For reproducibility, the table named \texttt{family}$p$ contains the chart, the witness at infinity for $A$, and the $p$ finite witnesses in order. In a \texttt{pick} expression take argument one, two or three for up, both or back, respectively. For a packed integer $a$, decode
+\[
+ u_i=\left(\left\lfloor a/2^{10i}\right\rfloor\bmod1024\right)-512\quad(0\le i<12).
+\]
+The first nine fields give $H$ in row-major order, the next three give $k$, and $\min(8,\lfloor a/2^{120}\rfloor)$ selects $S$. For instance, the chart at $5$ is $A=(1,0,2)$, $B'=(0,-1,0)$, $C'=(2,0,1)$, $h=2$. The predicates \texttt{Shape}, \texttt{Valid} and \texttt{Table.check} in \src{Matrices}{Matrices} and \src{Planes}{Planes} implement the preceding tests, with a kernel evaluation for every prime and sector in the three data files.
+
+Consequently the polynomial $r(t)v$ has no root in $\F_p$. If quadratic, its discriminant is a nonsquare, proving \eqref{excluded} by \eqref{chart}. If the leading coefficient vanishes, then $p\in\mathcal E$ by the infinity test, and the linear coefficient must vanish as well. Equation~\eqref{chart} now gives $p\mid N$. This proves the claim in all cases.
+
+\subsection{An exhaustive periodic sieve}
+Write $n=5005q+r$ where $5005=5\cdot7\cdot11\cdot13$. The range in question has $0\le r<5005$, $0\le q<20\,000\,000$. For the first four primes \eqref{excluded} retains $2\cdot3\cdot5\cdot6=180$ choices of $r$. For every remaining prime the allowed $q$ form a periodic mask translated by $r/5005$ in $\F_p$. The following Python code implements the integer calculation with bit zero at the least significant position. The test for each $r$ gives zero.
+\begin{verbatim}
+P = [5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,
+     73,79,83,89,97,101,103,107,109,113,191,157,131,163,127]
+def keep(n,p):
+    s = (-2*(6*n+1)) % p
+    return pow(s,(p-1)//2,p) == p-1 or (s == 0 and p in [67,73,127,191])
+L = 20000000
+masks = []
+for p in P[4:]:
+    block = sum(1 << j for j in range(p) if keep(5005*j,p))
+    copies = (L+p-1)//p + 1
+    mask = block * (((1 << (copies*p))-1)//((1 << p)-1))
+    masks.append((p,mask,pow(5005,-1,p)))
+for r in range(5005):
+    if all(keep(r,p) for p in P[:4]):
+        bits = (1 << L)-1
+        for p,mask,e in masks:
+            bits &= mask >> ((r*e) % p)
+        assert bits == 0
+\end{verbatim}
+The geometric series repeats each block without overlap. The extra copy accommodates every shift. Bit $q$ in the shifted mask tests $5005(q+re)\equiv5005q+r\pmod p$, justifying the finite check. In Lean, \src{Small}{Small} and \src{Bits0}{Bits0} through \src{Bits15}{Bits15} use precomputed masks checked on the residue fields and split the 5005 residues into 31 groups of 160 and one of 45. Thus a counterexample below the threshold is impossible. Together with the large-argument comparison this proves Theorem~\ref{main}.
+
+\section{Formal correspondence and credits}
+The frozen statement counts triples $0\le i,j,k<n+2$ satisfying \eqref{rep} and asserts positivity for every $n\in\NN$. Every representation lies in those bounds because $T_i\ge i$, $j^2\ge j$ and $P_k\ge k$. The expression $3k(k-1)/2+k$ in natural arithmetic gives $P_k$ even for $k=0$. This is the equivalence \texttt{count\_pos\_iff} in \src{Reduction}{Reduction}. The final declaration is \texttt{Conjectures.\allowbreak Oeis.A240088} \cite{proof}. From the archived collection use
+\begin{verbatim}
+python3 audit.py --lean --task L-oeis-a240088
+\end{verbatim}
+The \href{https://www.goldbach.tech/api/v1/tasks/L-oeis-a240088}{Goldbach task record} gives the accepted declaration and source digest. The collection records 840 local modules in the import closure including the entry, excluding toolchain packages and Mathlib. The residue sieve above was recomputed for this exposition. We rely on the archived Lean verification for the matrix and word tables and do not report an independent full replay or axiom audit of this entry.
+
+\paragraph{Acknowledgements and AI disclosure.}
+We thank Zhi-Wei Sun for the problem, the OEIS and Formal Conjectures contributors for the recorded statements, and \texttt{@quietsmile} for the Goldbach proof (reported model \texttt{gpt-6.3-astra}). The submission was merged in \href{https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/12639}{PR 12639} on 19 December 2026 at 09:07 UTC. We acknowledge the authors of the upstream analytic modules and of the Dirichlet formalization \cite{grh}. AI assisted in reconstructing the mathematical exposition from these sources. We make no claim of historical priority.
+
+\begin{thebibliography}{9}
+\bibitem{oeis} OEIS Foundation Inc., \emph{The On-Line Encyclopedia of Integer Sequences}, \href{https://oeis.org/A240088}{A240088}, entry by R. G. Wilson v, with comments by N. J. A. Sloane and Z.-W. Sun.
+\bibitem{sun} Z.-W. Sun, On universal sums of polygonal numbers, \emph{Sci. China Math.} \textbf{58} (2015), 1367--1396, \href{https://arxiv.org/abs/0905.0635}{arXiv:0905.0635}.
+\bibitem{proof} \texttt{@quietsmile}, \href{https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/f169d5a52faaedad2f15ffd8a1ef914622f4182f/lean/Conjectures/Oeis/A240088.lean}{Ordinary triangular, square and pentagonal numbers}, Goldbach Lean proof, commit \texttt{f169d5a52faa}.
+\bibitem{archive} OurGoldbachProofs, \href{https://github.com/OurGoldbachProofs/zhi-wei-sun-conjectures/tree/608c63b429372fc278c65ae149410c16f91d268d/Conjectures/Oeis/A240088}{A240088 source and finite certificates}, collection revision \texttt{608c63b42937}. The source links in the text refer to this revision.
+\bibitem{grh} L. Alp\"oge and the contributors credited in the \href{https://github.com/OurGoldbachProofs/zhi-wei-sun-conjectures/blob/608c63b429372fc278c65ae149410c16f91d268d/Migrated/lsernau/grh-lean/grh_show_term/NOTICE}{Anthropic readable edition notice}, Dirichlet $L$-function development, \href{https://github.com/OurGoldbachProofs/zhi-wei-sun-conjectures/blob/608c63b429372fc278c65ae149410c16f91d268d/Migrated/lsernau/grh-lean/grh_show_term/src/Main.lean}{\texttt{LFunction\_eq\_zero\_re}}.
+\bibitem{count} Goldbach contributors, \href{https://github.com/OurGoldbachProofs/zhi-wei-sun-conjectures/blob/608c63b429372fc278c65ae149410c16f91d268d/Conjectures/Goldbach/GmDirichletZeroCount.lean}{\texttt{GmDirichletZeroCount}}, Lean source.
+\bibitem{explicit} Goldbach contributors, \href{https://github.com/OurGoldbachProofs/zhi-wei-sun-conjectures/blob/608c63b429372fc278c65ae149410c16f91d268d/Conjectures/Goldbach/GmSmoothedExplicitFormula.lean}{\texttt{GmSmoothedExplicitFormula}}, Lean source.
+\bibitem{powers} Goldbach contributors, \href{https://github.com/OurGoldbachProofs/zhi-wei-sun-conjectures/blob/608c63b429372fc278c65ae149410c16f91d268d/Conjectures/Goldbach/ExplicitPsiSubTheta.lean}{\texttt{ExplicitPsiSubTheta}}, Lean source.
+\end{thebibliography}
+\end{document}
